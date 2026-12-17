@@ -116,22 +116,24 @@ export function NumbersMicroVisuals() {
           </div>
         </SpotlightCard>
 
-        {/* Card 3: 6-Phase Horizontal Pipeline & Golden Evals */}
+        {/* Card 3: 6-Phase Pipeline & Golden Evals */}
         <SpotlightCard className="p-6" spotlightColor="rgba(43, 99, 255, 0.18)">
-          <div className="flex h-36 flex-col justify-between rounded-2xl border border-white/8 bg-[#07090d] p-4 font-mono text-[11px]">
+          <div className="flex h-36 flex-col justify-between rounded-2xl border border-white/8 bg-[#07090d] p-3.5 font-mono text-[11px]">
             <div className="flex items-center justify-between text-zinc-400">
               <span>GOLDEN EVAL BENCH</span>
               <span className="text-[#d9ff3f] font-bold">10 CASES</span>
             </div>
-            <div className="flex items-center gap-1.5 overflow-x-auto">
-              {['INGEST', 'SCRUB', 'RCA', 'REPRO', 'VERIFY', 'GATE'].map((phase, idx) => (
-                <div key={phase} className="flex items-center gap-1.5">
-                  <span className="rounded border border-white/12 bg-white/[0.04] px-1.5 py-1 text-[10px] font-bold text-white">
+            <div className="grid grid-cols-3 gap-1.5">
+              {['01 INGEST', '02 SCRUB', '03 RCA', '04 REPRO', '05 VERIFY', '06 GATE'].map(
+                (phase) => (
+                  <span
+                    key={phase}
+                    className="rounded-md border border-white/12 bg-white/[0.04] px-2 py-1 text-center text-[10px] font-bold text-white"
+                  >
                     {phase}
                   </span>
-                  {idx < 5 && <span className="h-px w-2 bg-[#2b63ff]" />}
-                </div>
-              ))}
+                )
+              )}
             </div>
             <div className="flex items-center justify-between text-zinc-400">
               <span>Vault Encryption</span>

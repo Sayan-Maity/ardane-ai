@@ -67,13 +67,13 @@ export function HitlConsoleSection({ onOpenAuth }: HitlConsoleSectionProps) {
             {decision !== 'pending' && (
               <motion.div
                 initial={{ scale: 1.5, opacity: 0, rotate: -14 }}
-                animate={{ scale: 1, opacity: 1, rotate: -7 }}
+                animate={{ scale: 1, opacity: 1, rotate: -6 }}
                 exit={{ opacity: 0 }}
                 transition={{ type: 'spring', stiffness: 360, damping: 22 }}
-                className={`pointer-events-none absolute right-6 top-6 z-20 rounded-xl border-2 px-3.5 py-1.5 font-mono text-xs font-extrabold tracking-wider shadow-lg ${
+                className={`pointer-events-none absolute right-5 bottom-4 z-20 rounded-xl border-2 px-3.5 py-1.5 font-mono text-xs font-extrabold tracking-wider shadow-lg backdrop-blur-sm ${
                   decision === 'approved'
-                    ? 'border-[#3ee89e] bg-[#3ee89e]/15 text-[#3ee89e]'
-                    : 'border-[#ff4d6d] bg-[#ff4d6d]/15 text-[#ff4d6d]'
+                    ? 'border-[#3ee89e] bg-[#07090d]/90 text-[#3ee89e]'
+                    : 'border-[#ff4d6d] bg-[#07090d]/90 text-[#ff4d6d]'
                 }`}
               >
                 {decision === 'approved' ? 'PR #142 OPENED · VERIFIED' : 'REJECTED · PITFALL SAVED'}

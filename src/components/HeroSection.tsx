@@ -133,6 +133,8 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
               <div className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5">
                 <Terminal className="h-4 w-4 shrink-0 text-zinc-500" />
                 <input
+                  id="hero-repo-input"
+                  name="repo"
                   type="text"
                   value={customRepo}
                   onChange={(e) => setCustomRepo(e.target.value)}

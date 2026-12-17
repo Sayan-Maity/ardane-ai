@@ -143,13 +143,19 @@ export function SplitAuthModal({ open, mode, intent, onClose }: SplitAuthModalPr
                 className="space-y-2.5"
               >
                 <input
+                  id="auth-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   required
                   placeholder="you@company.com"
                   className="w-full rounded-xl border border-white/10 bg-[#07090d] px-3.5 py-2.5 text-xs text-white outline-none focus:border-[#d9ff3f]"
                 />
                 <input
+                  id="auth-password"
+                  name="password"
                   type="password"
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
                   required
                   placeholder="Password (min 8 chars)"
                   className="w-full rounded-xl border border-white/10 bg-[#07090d] px-3.5 py-2.5 text-xs text-white outline-none focus:border-[#d9ff3f]"

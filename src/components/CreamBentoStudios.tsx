@@ -23,24 +23,29 @@ const SHIELD_PRESETS = {
 
 export function CreamBentoStudios({ onOpenAuth }: CreamBentoStudiosProps) {
   // Studio 1: Zero-LLM Shield
+  const [activePreset, setActivePreset] = useState<keyof typeof SHIELD_PRESETS>('secrets');
   const [rawInput, setRawInput] = useState(SHIELD_PRESETS.secrets.text);
 
   const shieldResult = useMemo(() => {
     let redactions = 0;
-    const sub = (str: string, regex: RegExp, rep: string) =>
-      str.replace(regex, () => {
+    const sub = (
+      str: string,
+      regex: RegExp,
+      rep: string | ((...args: string[]) => string)
+    ) =>
+      str.replace(regex, (...args) => {
         redactions += 1;
-        return rep;
+        return typeof rep === 'function' ? rep(...args) : rep;
       });
 
     let out = rawInput;
     out = sub(out, /Bearer\s+[A-Za-z0-9._-]{8,}/gi, 'Bearer [TOKEN_REDACTED]');
     out = sub(out, /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\b/g, '[JWT_REDACTED]');
-    out = sub(out, /\b(gh[pousr]_[A-Za-z0-9_]{12,}|sntry[sh]?_[A-Za-z0-9_]{12,})\b/g, '[SECRET_REDACTED]');
+    out = sub(out, /\b(gh[pousr]_[A-Za-z0-9_]{12,}|sntry[a-z]?_[A-Za-z0-9_]{12,})\b/g, '[SECRET_REDACTED]');
     out = sub(
       out,
       /\b(postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis):\/\/[^:\s/]+:[^@\s/]+@/gi,
-      '$1://[USER_REDACTED]:[PASS_REDACTED]@'
+      (_match, proto) => `${proto}://[USER_REDACTED]:[PASS_REDACTED]@`
     );
     out = sub(out, /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[EMAIL_REDACTED]');
 
@@ -142,16 +147,26 @@ export function CreamBentoStudios({ onOpenAuth }: CreamBentoStudiosProps) {
               </div>
 
               <div className="flex flex-wrap gap-1.5">
-                {(Object.keys(SHIELD_PRESETS) as Array<keyof typeof SHIELD_PRESETS>).map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => setRawInput(SHIELD_PRESETS[k].text)}
-                    className="cursor-pointer rounded-full border border-black/10 bg-[#f3f1eb] px-3 py-1 text-xs font-semibold text-[#0a0b0e] transition hover:border-black/30"
-                  >
-                    {SHIELD_PRESETS[k].label}
-                  </button>
-                ))}
+                {(Object.keys(SHIELD_PRESETS) as Array<keyof typeof SHIELD_PRESETS>).map((k) => {
+                  const isActive = activePreset === k;
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => {
+                        setActivePreset(k);
+                        setRawInput(SHIELD_PRESETS[k].text);
+                      }}
+                      className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                        isActive
+                          ? 'border-[#0a0b0e] bg-[#0a0b0e] text-[#d9ff3f]'
+                          : 'border-black/10 bg-[#f3f1eb] text-[#0a0b0e] hover:border-black/30'
+                      }`}
+                    >
+                      {SHIELD_PRESETS[k].label}
+                    </button>
+                  );
+                })}
               </div>
 
               <div>
@@ -160,7 +175,8 @@ export function CreamBentoStudios({ onOpenAuth }: CreamBentoStudiosProps) {
                 </label>
                 <textarea
                   id="cream-shield-input"
-                  rows={4}
+                  name="cream-shield-input"
+                  rows={5}
                   value={rawInput}
                   onChange={(e) => setRawInput(e.target.value)}
                   className="mt-1.5 w-full rounded-2xl border border-black/12 bg-[#0b0d12] p-3 font-mono text-xs text-zinc-100 outline-none focus:border-[#2b63ff]"
