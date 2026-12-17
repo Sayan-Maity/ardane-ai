@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --obsidian: #06070a;
+  --surface: #0c0e13;
+  --surface-elevated: #12151d;
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --acid: #d9ff3f;
+  --cobalt: #2b63ff;
+  --mint: #3ee89e;
+  --amber: #ffb020;
+  --crimson: #ff4d6d;
+  --cream: #f3f1eb;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--obsidian);
+  color: #f4f5f7;
+  font-family: var(--font-sans);
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background-color: var(--obsidian);
+}
+
+/* Perspective 3D wireframe grid (Caldrane-inspired) */
+.perspective-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 46px 46px;
+  transform: perspective(620px) rotateX(62deg);
+  transform-origin: center top;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, black 30%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, black 30%, transparent 88%);
+}
+
+/* Subtle halftone dot grid */
+.dot-matrix {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.dot-matrix-dark {
+  background-image: radial-gradient(rgba(10, 11, 14, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+@keyframes wireDash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.animate-wire {
+  stroke-dasharray: 6 6;
+  animation: wireDash 1.15s linear infinite;
+}
+
+@keyframes radarSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-radar {
+  transform-origin: 50% 50%;
+  animation: radarSweep 4.4s linear infinite;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #06070a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #232836;
+  border-radius: 9999px;
+}
