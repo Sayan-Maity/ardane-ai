@@ -1,5 +1,12 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import { ArrowRight, Lock, Play, Sparkles, Terminal } from 'lucide-react';
 import { HERO_SCENARIOS, type HeroScenario } from '../data/mockScenarios';
 
@@ -10,6 +17,7 @@ interface HeroSectionProps {
 const MORPH_WORDS = ['reload.', 'Twitter.', 'churn.'];
 
 export function HeroSection({ onOpenAuth }: HeroSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [wordIndex, setWordIndex] = useState(0);
   const [activeId, setActiveId] = useState<HeroScenario['id']>('checkout');
   const [customRepo, setCustomRepo] = useState('');
@@ -20,6 +28,14 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
   const parallaxY = useMotionValue(0);
   const smoothX = useSpring(parallaxX, { stiffness: 120, damping: 24 });
   const smoothY = useSpring(parallaxY, { stiffness: 120, damping: 24 });
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const gridOpacity = useTransform(scrollYProgress, [0, 0.85], [0.82, 0.12]);
+  const gridScale = useTransform(scrollYProgress, [0, 1], [1, 1.18]);
+  const terminalY = useTransform(scrollYProgress, [0, 1], [0, -34]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -61,6 +77,7 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
   return (
     <section
       id="top"
+      ref={sectionRef}
       onMouseMove={handleMouseMove}
       className="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24"
     >
@@ -74,11 +91,11 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
         className="pointer-events-none absolute right-[12%] top-32 h-[260px] w-[360px] rounded-full bg-[#d9ff3f]/10 blur-[120px]"
       />
 
-      {/* Caldrane-Inspired Perspective Grid Floor */}
+      {/* Caldrane-Inspired Perspective Grid Floor (Cursor + Scroll Parallax) */}
       <motion.div
-        style={{ x: smoothX, y: smoothY }}
+        style={{ x: smoothX, y: smoothY, opacity: gridOpacity, scale: gridScale }}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[-10%] bottom-0 h-80 perspective-grid opacity-80"
+        className="pointer-events-none absolute inset-x-[-10%] bottom-0 h-80 perspective-grid"
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
@@ -186,6 +203,7 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
+            style={{ y: terminalY }}
             transition={{ duration: 0.55, delay: 0.1 }}
             className="space-y-3 lg:col-span-6"
           >

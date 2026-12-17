@@ -4,6 +4,7 @@ import { ShieldAlert, ShieldCheck } from 'lucide-react';
 
 export function SandboxRadarSection() {
   const [tampered, setTampered] = useState(false);
+  const [probeCoords, setProbeCoords] = useState<{ x: number; y: number } | null>(null);
 
   const feedRows = tampered
     ? [
@@ -74,15 +75,32 @@ export function SandboxRadarSection() {
           {/* Left 7 Cols: Disposable Sandbox + Animated Radar */}
           <div className="border-b border-white/8 p-5 sm:p-7 lg:col-span-7 lg:border-b-0 lg:border-r">
             <div
-              className={`rounded-2xl border border-dashed p-5 transition-colors ${
+              onMouseMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                setProbeCoords({
+                  x: Math.round(e.clientX - rect.left),
+                  y: Math.round(e.clientY - rect.top),
+                });
+              }}
+              onMouseLeave={() => setProbeCoords(null)}
+              className={`relative overflow-hidden rounded-2xl border border-dashed p-5 transition-colors ${
                 tampered ? 'border-[#ff4d6d]/55 bg-[#ff4d6d]/[0.03]' : 'border-[#d9ff3f]/45 bg-[#d9ff3f]/[0.02]'
               }`}
             >
+              {probeCoords && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#d9ff3f]/25 bg-[#d9ff3f]/[0.05] blur-[1px]"
+                  style={{ left: probeCoords.x, top: probeCoords.y }}
+                />
+              )}
               <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
                 <span className={tampered ? 'font-bold text-[#ff4d6d]' : 'font-bold text-[#d9ff3f]'}>
                   DISPOSABLE SANDBOX · ISOLATED CLONE
                 </span>
-                <span className="text-zinc-500">verifyCommand: npm test</span>
+                <span className="text-zinc-500">
+                  {probeCoords ? `PROBE [${probeCoords.x}, ${probeCoords.y}]` : 'verifyCommand: npm test'}
+                </span>
               </div>
 
               <div className="mt-6 grid grid-cols-1 items-center gap-6 sm:grid-cols-12">
@@ -218,3 +236,4 @@ export function SandboxRadarSection() {
     </section>
   );
 }
+

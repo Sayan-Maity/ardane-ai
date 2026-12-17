@@ -269,3 +269,4 @@ export const CANVAS_ROUTES: Record<CanvasRouteMode['id'], CanvasRouteMode> = {
     },
   },
 };
+

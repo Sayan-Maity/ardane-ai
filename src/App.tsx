@@ -4,11 +4,12 @@ import { CreamBentoStudios } from './components/CreamBentoStudios';
 import { FloatingNav } from './components/FloatingNav';
 import { HeroSection } from './components/HeroSection';
 import { HitlConsoleSection } from './components/HitlConsoleSection';
+import { InteractiveBackdrop } from './components/InteractiveBackdrop';
 import { NumbersMicroVisuals } from './components/NumbersMicroVisuals';
 import { ParticleWordmarkFooter } from './components/ParticleWordmarkFooter';
 import { SandboxRadarSection } from './components/SandboxRadarSection';
+import { ScrollProgressHUD } from './components/ScrollProgressHUD';
 import { SplitAuthModal } from './components/SplitAuthModal';
-import { StarfieldCanvas } from './components/StarfieldCanvas';
 
 export default function App() {
   const [authState, setAuthState] = useState<{
@@ -27,7 +28,8 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#06070a] text-[#f4f5f7]">
-      <StarfieldCanvas />
+      <InteractiveBackdrop />
+      <ScrollProgressHUD />
       <FloatingNav onOpenAuth={openAuth} />
 
       <main className="relative z-10">
@@ -50,3 +52,4 @@ export default function App() {
     </div>
   );
 }
+

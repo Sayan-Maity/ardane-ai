@@ -1,5 +1,11 @@
-import { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useMemo, useRef, useState } from 'react';
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useScroll,
+  useTransform,
+} from 'framer-motion';
 import { ArrowUpRight, Shield, SlidersHorizontal } from 'lucide-react';
 
 interface CreamBentoStudiosProps {
@@ -22,6 +28,18 @@ const SHIELD_PRESETS = {
 };
 
 export function CreamBentoStudios({ onOpenAuth }: CreamBentoStudiosProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'center center'],
+  });
+  const cardScale = useTransform(scrollYProgress, [0, 1], [0.955, 1]);
+  const cardY = useTransform(scrollYProgress, [0, 1], [28, 0]);
+
+  const mouseX = useMotionValue(-300);
+  const mouseY = useMotionValue(-300);
+  const creamSpotlight = useMotionTemplate`radial-gradient(420px circle at ${mouseX}px ${mouseY}px, rgba(43, 99, 255, 0.08), transparent 72%)`;
+
   // Studio 1: Zero-LLM Shield
   const [activePreset, setActivePreset] = useState<keyof typeof SHIELD_PRESETS>('secrets');
   const [rawInput, setRawInput] = useState(SHIELD_PRESETS.secrets.text);
@@ -106,9 +124,30 @@ export function CreamBentoStudios({ onOpenAuth }: CreamBentoStudiosProps) {
   }, [hasLeakedSecret, touchesSensitive, filesChanged, diffLines, confidence]);
 
   return (
-    <section id="guardrails" className="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <div className="overflow-hidden rounded-[2rem] bg-[#f3f1eb] px-5 py-12 text-[#0a0b0e] shadow-2xl sm:px-10 sm:py-16 dot-matrix-dark">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+    <section
+      id="guardrails"
+      ref={sectionRef}
+      className="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-6"
+    >
+      <motion.div
+        style={{ scale: cardScale, y: cardY }}
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          mouseX.set(e.clientX - rect.left);
+          mouseY.set(e.clientY - rect.top);
+        }}
+        onMouseLeave={() => {
+          mouseX.set(-300);
+          mouseY.set(-300);
+        }}
+        className="relative overflow-hidden rounded-[2rem] bg-[#f3f1eb] px-5 py-12 text-[#0a0b0e] shadow-2xl sm:px-10 sm:py-16 dot-matrix-dark"
+      >
+        <motion.div
+          aria-hidden="true"
+          style={{ background: creamSpotlight }}
+          className="pointer-events-none absolute inset-0"
+        />
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#2b63ff]">
               You call the shots
@@ -127,7 +166,7 @@ export function CreamBentoStudios({ onOpenAuth }: CreamBentoStudiosProps) {
           </button>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="relative z-10 mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Studio 1: Zero-LLM Shield */}
           <div className="flex flex-col justify-between rounded-3xl border border-black/10 bg-white/90 p-5 shadow-sm sm:p-6 lg:col-span-6">
             <div className="space-y-4">
@@ -332,7 +371,7 @@ export function CreamBentoStudios({ onOpenAuth }: CreamBentoStudiosProps) {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

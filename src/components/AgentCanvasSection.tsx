@@ -204,3 +204,4 @@ export function AgentCanvasSection({ onOpenAuth }: AgentCanvasSectionProps) {
     </section>
   );
 }
+
