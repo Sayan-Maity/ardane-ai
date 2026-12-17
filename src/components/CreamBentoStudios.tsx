@@ -176,7 +176,7 @@ export function CreamBentoStudios({ onOpenAuth }: CreamBentoStudiosProps) {
                 <textarea
                   id="cream-shield-input"
                   name="cream-shield-input"
-                  rows={5}
+                  rows={6}
                   value={rawInput}
                   onChange={(e) => setRawInput(e.target.value)}
                   className="mt-1.5 w-full rounded-2xl border border-black/12 bg-[#0b0d12] p-3 font-mono text-xs text-zinc-100 outline-none focus:border-[#2b63ff]"

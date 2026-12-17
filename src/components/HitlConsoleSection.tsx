@@ -62,25 +62,6 @@ export function HitlConsoleSection({ onOpenAuth }: HitlConsoleSectionProps) {
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Main Interactive HITL Review Card */}
         <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-[#0c0e13] p-5 shadow-2xl sm:p-7 lg:col-span-8">
-          {/* Stamped Seal (Caldrane-inspired tilted stamp) */}
-          <AnimatePresence>
-            {decision !== 'pending' && (
-              <motion.div
-                initial={{ scale: 1.5, opacity: 0, rotate: -14 }}
-                animate={{ scale: 1, opacity: 1, rotate: -6 }}
-                exit={{ opacity: 0 }}
-                transition={{ type: 'spring', stiffness: 360, damping: 22 }}
-                className={`pointer-events-none absolute right-5 bottom-4 z-20 rounded-xl border-2 px-3.5 py-1.5 font-mono text-xs font-extrabold tracking-wider shadow-lg backdrop-blur-sm ${
-                  decision === 'approved'
-                    ? 'border-[#3ee89e] bg-[#07090d]/90 text-[#3ee89e]'
-                    : 'border-[#ff4d6d] bg-[#07090d]/90 text-[#ff4d6d]'
-                }`}
-              >
-                {decision === 'approved' ? 'PR #142 OPENED · VERIFIED' : 'REJECTED · PITFALL SAVED'}
-              </motion.div>
-            )}
-          </AnimatePresence>
-
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/8 pb-4">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
@@ -223,31 +204,51 @@ export function HitlConsoleSection({ onOpenAuth }: HitlConsoleSectionProps) {
           </AnimatePresence>
 
           {/* Action Bar */}
-          <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-white/8 pt-4">
-            <button
-              type="button"
-              onClick={() => setDecision('approved')}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#3ee89e] px-4 py-2 text-xs font-bold text-[#06070a] transition hover:opacity-90 active:scale-[0.98]"
-            >
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              Approve &amp; Open Draft PR
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowGuidance((v) => !v)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-white transition hover:border-white/30"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Retry with Guidance
-            </button>
-            <button
-              type="button"
-              onClick={handleReject}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#ff4d6d]/40 bg-[#ff4d6d]/10 px-4 py-2 text-xs font-semibold text-[#ff4d6d] transition hover:bg-[#ff4d6d]/20"
-            >
-              <ThumbsDown className="h-3.5 w-3.5" />
-              Reject → Teach Memory
-            </button>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setDecision('approved')}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#3ee89e] px-4 py-2 text-xs font-bold text-[#06070a] transition hover:opacity-90 active:scale-[0.98]"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Approve &amp; Open Draft PR
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowGuidance((v) => !v)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-white transition hover:border-white/30"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Retry with Guidance
+              </button>
+              <button
+                type="button"
+                onClick={handleReject}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#ff4d6d]/40 bg-[#ff4d6d]/10 px-4 py-2 text-xs font-semibold text-[#ff4d6d] transition hover:bg-[#ff4d6d]/20"
+              >
+                <ThumbsDown className="h-3.5 w-3.5" />
+                Reject → Teach Memory
+              </button>
+            </div>
+
+            <AnimatePresence>
+              {decision !== 'pending' && (
+                <motion.div
+                  initial={{ scale: 1.45, opacity: 0, rotate: -12 }}
+                  animate={{ scale: 1, opacity: 1, rotate: -4 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 22 }}
+                  className={`rounded-xl border-2 px-3 py-1.5 font-mono text-xs font-extrabold tracking-wider shadow-lg ${
+                    decision === 'approved'
+                      ? 'border-[#3ee89e] bg-[#3ee89e]/15 text-[#3ee89e]'
+                      : 'border-[#ff4d6d] bg-[#ff4d6d]/15 text-[#ff4d6d]'
+                  }`}
+                >
+                  {decision === 'approved' ? 'PR #142 OPENED · VERIFIED' : 'REJECTED · PITFALL SAVED'}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
