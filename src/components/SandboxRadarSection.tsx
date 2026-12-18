@@ -110,7 +110,6 @@ const TAMPER_STEPS: TelemetryStep[] = [
 
 export function SandboxRadarSection() {
   const [tampered, setTampered] = useState(false);
-  const [probeCoords, setProbeCoords] = useState<{ x: number; y: number } | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [runCycle, setRunCycle] = useState(1);
 
@@ -216,36 +215,17 @@ export function SandboxRadarSection() {
           {/* Left 7 Cols: Disposable Sandbox + Animated Radar + Firing Agent Beams */}
           <div className="flex flex-col justify-between gap-4 border-b border-white/8 p-5 sm:p-6 lg:col-span-7 lg:border-b-0 lg:border-r">
             <div
-              onMouseMove={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect();
-                setProbeCoords({
-                  x: Math.round(e.clientX - rect.left),
-                  y: Math.round(e.clientY - rect.top),
-                });
-              }}
-              onMouseLeave={() => setProbeCoords(null)}
               className={`relative flex flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-dashed p-5 transition-colors ${
                 tampered
                   ? 'border-[#fb7185]/55 bg-[#fb7185]/[0.03]'
                   : 'border-[#5eead4]/40 bg-[#5eead4]/[0.02]'
               }`}
             >
-              {probeCoords && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#5eead4]/25 bg-[#5eead4]/[0.05] blur-[1px]"
-                  style={{ left: probeCoords.x, top: probeCoords.y }}
-                />
-              )}
               <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
                 <span className={tampered ? 'font-bold text-[#fb7185]' : 'font-bold text-[#5eead4]'}>
                   DISPOSABLE SANDBOX · ISOLATED CLONE
                 </span>
-                <span className="text-zinc-500">
-                  {probeCoords
-                    ? `PROBE [${probeCoords.x}, ${probeCoords.y}]`
-                    : 'verifyCommand: npm test'}
-                </span>
+                <span className="text-zinc-500">verifyCommand: npm test</span>
               </div>
 
               <div className="my-auto grid grid-cols-1 items-center gap-6 py-4 sm:grid-cols-12">
