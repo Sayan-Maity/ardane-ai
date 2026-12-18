@@ -214,7 +214,7 @@ export function SandboxRadarSection() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* Left 7 Cols: Disposable Sandbox + Animated Radar + Firing Agent Beams */}
-          <div className="border-b border-white/8 p-5 sm:p-7 lg:col-span-7 lg:border-b-0 lg:border-r">
+          <div className="flex flex-col justify-between gap-4 border-b border-white/8 p-5 sm:p-6 lg:col-span-7 lg:border-b-0 lg:border-r">
             <div
               onMouseMove={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect();
@@ -224,7 +224,7 @@ export function SandboxRadarSection() {
                 });
               }}
               onMouseLeave={() => setProbeCoords(null)}
-              className={`relative overflow-hidden rounded-2xl border border-dashed p-5 transition-colors ${
+              className={`relative flex flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-dashed p-5 transition-colors ${
                 tampered
                   ? 'border-[#fb7185]/55 bg-[#fb7185]/[0.03]'
                   : 'border-[#5eead4]/40 bg-[#5eead4]/[0.02]'
@@ -248,7 +248,7 @@ export function SandboxRadarSection() {
                 </span>
               </div>
 
-              <div className="mt-6 grid grid-cols-1 items-center gap-6 sm:grid-cols-12">
+              <div className="my-auto grid grid-cols-1 items-center gap-6 py-4 sm:grid-cols-12">
                 {/* 3 Sub-Agent Badges */}
                 <div className="space-y-3 sm:col-span-5">
                   {agents.map((agent) => {
@@ -391,6 +391,46 @@ export function SandboxRadarSection() {
                       </div>
                     </div>
                   </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Isolated Git & Checksum Strip (aligns left & right panes cleanly) */}
+            <div className="grid grid-cols-1 gap-2.5 border-t border-white/8 pt-4 font-mono text-[11px] sm:grid-cols-3">
+              <div className="rounded-xl border border-white/8 bg-[#0f131d] px-3 py-2">
+                <div className="text-[10px] uppercase tracking-wider text-zinc-500">ISOLATED BRANCH</div>
+                <div className="mt-0.5 truncate font-semibold text-zinc-200">
+                  fix/acme-312-totals
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-white/8 bg-[#0f131d] px-3 py-2">
+                <div className="text-[10px] uppercase tracking-wider text-zinc-500">TEST CHECKSUMS</div>
+                <div
+                  className={`mt-0.5 font-semibold ${
+                    tampered && stepIndex >= 2 ? 'text-[#fb7185]' : 'text-[#34d399]'
+                  }`}
+                >
+                  {tampered && stepIndex >= 2 ? '16/17 MISMATCH' : '17/17 SHA-256 OK'}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-white/8 bg-[#0f131d] px-3 py-2">
+                <div className="text-[10px] uppercase tracking-wider text-zinc-500">REMOTE GUARD</div>
+                <div
+                  className={`mt-0.5 font-semibold ${
+                    tampered
+                      ? 'text-[#fb7185]'
+                      : isCycleDone
+                        ? 'text-[#5eead4]'
+                        : 'text-zinc-300'
+                  }`}
+                >
+                  {tampered
+                    ? '0 pushes (aborted)'
+                    : isCycleDone
+                      ? 'Ready for Draft PR'
+                      : 'Blocked until green'}
                 </div>
               </div>
             </div>
