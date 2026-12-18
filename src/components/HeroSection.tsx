@@ -2,13 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
-  useMotionValue,
   useScroll,
-  useSpring,
   useTransform,
 } from 'framer-motion';
 import { ArrowRight, Lock, Play, Sparkles, Terminal } from 'lucide-react';
 import { HERO_SCENARIOS, type HeroScenario } from '../data/mockScenarios';
+import { HeroPerspectiveTunnel } from './HeroPerspectiveTunnel';
 
 interface HeroSectionProps {
   onOpenAuth: (mode: 'signin' | 'signup', intent?: 'sample' | 'repo') => void;
@@ -21,21 +20,17 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
   const [wordIndex, setWordIndex] = useState(0);
   const [activeId, setActiveId] = useState<HeroScenario['id']>('checkout');
   const [customRepo, setCustomRepo] = useState('');
+  const [inputFocused, setInputFocused] = useState(false);
   const [visibleLines, setVisibleLines] = useState<number>(6);
   const [runNonce, setRunNonce] = useState(0);
-
-  const parallaxX = useMotionValue(0);
-  const parallaxY = useMotionValue(0);
-  const smoothX = useSpring(parallaxX, { stiffness: 120, damping: 24 });
-  const smoothY = useSpring(parallaxY, { stiffness: 120, damping: 24 });
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
   });
-  const gridOpacity = useTransform(scrollYProgress, [0, 0.85], [0.82, 0.12]);
-  const gridScale = useTransform(scrollYProgress, [0, 1], [1, 1.18]);
-  const terminalY = useTransform(scrollYProgress, [0, 1], [0, -34]);
+  const terminalY = useTransform(scrollYProgress, [0, 1], [0, 72]);
+  const terminalScale = useTransform(scrollYProgress, [0, 0.85], [1, 0.94]);
+  const heroCopyY = useTransform(scrollYProgress, [0, 1], [0, -28]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -59,14 +54,6 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
     return () => timers.forEach((id) => clearTimeout(id));
   }, [activeId, runNonce, scenario.lines.length]);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    parallaxX.set(nx * -18);
-    parallaxY.set(ny * -10);
-  };
-
   const handleProbeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setRunNonce((n) => n + 1);
@@ -78,30 +65,27 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
     <section
       id="top"
       ref={sectionRef}
-      onMouseMove={handleMouseMove}
-      className="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24"
+      className="relative overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-28"
     >
-      {/* Ambient Radial Glows */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-16 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-[#2b63ff]/16 blur-[130px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-[12%] top-32 h-[260px] w-[360px] rounded-full bg-[#d9ff3f]/10 blur-[120px]"
-      />
+      {/* Caldrane-style Pointer-Lit 3D Perspective Wireframe Corridor */}
+      <HeroPerspectiveTunnel dimCenter={inputFocused} />
 
-      {/* Caldrane-Inspired Perspective Grid Floor (Cursor + Scroll Parallax) */}
-      <motion.div
-        style={{ x: smoothX, y: smoothY, opacity: gridOpacity, scale: gridScale }}
+      {/* Top/Bottom Soft Fade into Dark Sky */}
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[-10%] bottom-0 h-80 perspective-grid"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#06070a] to-transparent"
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          {/* Left Hero Copy */}
-          <div className="space-y-6 lg:col-span-6">
+          {/* Left Hero Copy (Remagica blur-develop entrance + scroll parallax) */}
+          <motion.div
+            style={{ y: heroCopyY }}
+            initial={{ opacity: 0, filter: 'blur(12px)', y: 20 }}
+            animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-6 lg:col-span-6"
+          >
             <motion.a
               href="#sandbox"
               initial={{ opacity: 0, y: 8 }}
@@ -119,7 +103,7 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
             <h1 className="font-[family-name:var(--font-display)] text-4xl font-extrabold tracking-[-0.04em] text-white sm:text-6xl leading-[1.03]">
               Ship the fix{' '}
               <span className="text-zinc-500">before users hit</span>{' '}
-              <span className="inline-block min-w-[190px] text-[#d9ff3f]">
+              <span className="inline-block min-w-[200px] font-[family-name:var(--font-serif-accent)] italic font-normal text-[1.12em] text-[#d9ff3f]">
                 <AnimatePresence mode="wait">
                   <motion.span
                     key={MORPH_WORDS[wordIndex]}
@@ -142,9 +126,11 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
               your sign-off before opening a GitHub PR.
             </p>
 
-            {/* Caldrane-style Inline Probe Bar */}
+            {/* Caldrane-style Inline Probe Bar (dims center tunnel spotlight on hover/focus) */}
             <form
               onSubmit={handleProbeSubmit}
+              onMouseEnter={() => setInputFocused(true)}
+              onMouseLeave={() => setInputFocused(false)}
               className="flex flex-col gap-2 rounded-2xl border border-white/12 bg-[#0c0e13]/95 p-2 shadow-2xl sm:flex-row sm:items-center"
             >
               <div className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5">
@@ -154,6 +140,8 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
                   name="repo"
                   type="text"
                   value={customRepo}
+                  onFocus={() => setInputFocused(true)}
+                  onBlur={() => setInputFocused(false)}
                   onChange={(e) => setCustomRepo(e.target.value)}
                   placeholder="owner/repo (or pick a live crash →)"
                   aria-label="Repository slug to simulate"
@@ -197,14 +185,14 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
               <span className="text-[#d9ff3f]">{'{VITEST:FAIL→PASS}'}</span>
               <span className="text-zinc-300">{'{CHECKSUM:LOCKED}'}</span>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Right Overlapping Live Agent Terminal Card */}
+          {/* Right Overlapping Live Agent Terminal Card (scroll-scrubbed flight) */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            style={{ y: terminalY }}
-            transition={{ duration: 0.55, delay: 0.1 }}
+            initial={{ opacity: 0, filter: 'blur(10px)', y: 20 }}
+            animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+            style={{ y: terminalY, scale: terminalScale }}
+            transition={{ duration: 0.6, delay: 0.12 }}
             className="space-y-3 lg:col-span-6"
           >
             {/* Scenario Pills */}

@@ -61,11 +61,13 @@ export function ParticleWordmarkFooter({ onOpenAuth }: ParticleWordmarkFooterPro
         for (let x = 0; x < w; x += step) {
           const alpha = data[(y * w + x) * 4 + 3];
           if (alpha > 100) {
+            // Start dispersed along a diagonal cosmic sweep so they coalesce into the letters
+            const scatter = 45 + (x / w) * 65;
             particles.push({
               ox: x,
               oy: y,
-              x,
-              y,
+              x: x + (Math.random() - 0.35) * scatter,
+              y: y + (Math.random() - 0.65) * scatter,
               vx: 0,
               vy: 0,
               accent: x > w * 0.72,
@@ -77,6 +79,23 @@ export function ParticleWordmarkFooter({ onOpenAuth }: ParticleWordmarkFooterPro
 
     buildParticles();
     window.addEventListener('resize', buildParticles);
+
+    let hasCoalesced = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !hasCoalesced) {
+          hasCoalesced = true;
+          const w = canvas.getBoundingClientRect().width || 800;
+          for (const p of particles) {
+            const scatter = 45 + (p.ox / w) * 75;
+            p.x = p.ox + (Math.random() - 0.35) * scatter;
+            p.y = p.oy + (Math.random() - 0.65) * scatter;
+          }
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(canvas);
 
     const tick = () => {
       const rect = canvas.getBoundingClientRect();
@@ -115,6 +134,7 @@ export function ParticleWordmarkFooter({ onOpenAuth }: ParticleWordmarkFooterPro
     rafId = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(rafId);
+      observer.disconnect();
       window.removeEventListener('resize', buildParticles);
     };
   }, []);
