@@ -140,8 +140,8 @@ function WireframeGlobeCanvas() {
     let angle = 0;
     let lastTime = performance.now();
 
-    // Fibonacci sphere distribution (smooth, non-clumping)
-    const count = 210;
+    // Dense Fibonacci sphere distribution (780 fine points, cropped planetary arc)
+    const count = 780;
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
     const points = Array.from({ length: count }, (_, i) => {
       const y = 1 - (i / (count - 1)) * 2;
@@ -151,18 +151,18 @@ function WireframeGlobeCanvas() {
         x: Math.cos(theta) * radiusAtY,
         y,
         z: Math.sin(theta) * radiusAtY,
-        beacon: i % 23 === 0,
+        beacon: i % 53 === 0,
       };
     });
 
-    const tilt = 0.32;
+    const tilt = 0.24;
     const cosTilt = Math.cos(tilt);
     const sinTilt = Math.sin(tilt);
 
     const render = (now: number) => {
       const dt = Math.min(48, now - lastTime);
       lastTime = now;
-      angle += dt * (hoverRef.current ? 0.0014 : 0.00048);
+      angle += dt * (hoverRef.current ? 0.0012 : 0.00042);
 
       const rect = canvas.getBoundingClientRect();
       const w = Math.max(220, Math.floor(rect.width));
@@ -175,29 +175,37 @@ function WireframeGlobeCanvas() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      const cx = w / 2;
-      const cy = h / 2;
-      const r = Math.min(w, h) * 0.41;
+      // Oversized cropped hemisphere sweeping across the card
+      const cx = w * 0.5;
+      const cy = h * 0.94;
+      const r = Math.max(w * 0.44, h * 0.94);
 
       const cosA = Math.cos(angle);
       const sinA = Math.sin(angle);
 
-      // Subtle outer orbital meridian ring
+      // Subtle atmospheric glow under the horizon
+      const horizonGlow = ctx.createRadialGradient(cx, cy, r * 0.55, cx, cy, r * 1.15);
+      horizonGlow.addColorStop(0, 'rgba(94, 234, 212, 0.10)');
+      horizonGlow.addColorStop(1, 'rgba(94, 234, 212, 0)');
+      ctx.fillStyle = horizonGlow;
+      ctx.fillRect(0, 0, w, h);
+
+      // Sweeping orbital arc
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate(-0.22);
-      ctx.strokeStyle = 'rgba(94, 234, 212, 0.16)';
+      ctx.rotate(-0.18);
+      ctx.strokeStyle = 'rgba(94, 234, 212, 0.18)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.ellipse(0, 0, r * 1.24, r * 0.36, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, r * 1.14, r * 0.32, 0, Math.PI, Math.PI * 2);
       ctx.stroke();
 
-      // Orbiting verification satellite dot
-      const satX = Math.cos(angle * 2.2) * r * 1.24;
-      const satY = Math.sin(angle * 2.2) * r * 0.36;
+      const satTheta = Math.PI + ((angle * 1.8) % Math.PI);
+      const satX = Math.cos(satTheta) * r * 1.14;
+      const satY = Math.sin(satTheta) * r * 0.32;
       ctx.fillStyle = '#5eead4';
       ctx.beginPath();
-      ctx.arc(satX, satY, 2.4, 0, Math.PI * 2);
+      ctx.arc(satX, satY, 1.9, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
@@ -209,29 +217,31 @@ function WireframeGlobeCanvas() {
         const ty = p.y * cosTilt - rz * sinTilt;
         const tz = p.y * sinTilt + rz * cosTilt;
 
-        const depth = (tz + 1) * 0.5; // 0 (back) -> 1 (front)
         const sx = cx + rx * r;
         const sy = cy + ty * r;
+        if (sy < -8 || sy > h + 8 || sx < -8 || sx > w + 8) continue;
 
-        if (p.beacon && depth > 0.45) {
+        const depth = (tz + 1) * 0.5; // 0 (back) -> 1 (front)
+
+        if (p.beacon && depth > 0.52) {
           const pulse = 0.5 + 0.5 * Math.sin(now * 0.005 + p.x * 10);
-          ctx.fillStyle = `rgba(94, 234, 212, ${0.45 + depth * 0.55})`;
+          ctx.fillStyle = `rgba(94, 234, 212, ${0.5 + depth * 0.5})`;
           ctx.beginPath();
-          ctx.arc(sx, sy, 2.1 + pulse * 0.9, 0, Math.PI * 2);
+          ctx.arc(sx, sy, 1.5 + pulse * 0.6, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.strokeStyle = `rgba(94, 234, 212, ${0.28 * pulse})`;
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = `rgba(94, 234, 212, ${0.26 * pulse})`;
+          ctx.lineWidth = 0.9;
           ctx.beginPath();
-          ctx.arc(sx, sy, 4.5 + pulse * 2.5, 0, Math.PI * 2);
+          ctx.arc(sx, sy, 3.6 + pulse * 2.2, 0, Math.PI * 2);
           ctx.stroke();
         } else {
           ctx.fillStyle =
-            depth > 0.55
-              ? `rgba(226, 232, 240, ${0.18 + depth * 0.48})`
-              : `rgba(148, 163, 184, ${0.06 + depth * 0.14})`;
+            depth > 0.54
+              ? `rgba(226, 232, 240, ${0.14 + depth * 0.52})`
+              : `rgba(148, 163, 184, ${0.04 + depth * 0.12})`;
           ctx.beginPath();
-          ctx.arc(sx, sy, 0.8 + depth * 0.8, 0, Math.PI * 2);
+          ctx.arc(sx, sy, 0.45 + depth * 0.55, 0, Math.PI * 2);
           ctx.fill();
         }
       }
