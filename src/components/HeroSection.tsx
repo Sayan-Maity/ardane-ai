@@ -5,7 +5,7 @@ import {
   useScroll,
   useTransform,
 } from 'framer-motion';
-import { ArrowRight, Lock, Play, Sparkles, Terminal } from 'lucide-react';
+import { ArrowRight, Play, Sparkles, Terminal } from 'lucide-react';
 import { HERO_MORPH_WORDS, HERO_SCENARIOS } from '../constants';
 import type { HeroScenario, HeroSectionProps } from '../types';
 
