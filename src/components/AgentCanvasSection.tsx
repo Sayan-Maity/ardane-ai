@@ -27,7 +27,7 @@ const NODE_ICONS: Record<CanvasNodeDetail['id'], typeof Radio> = {
   gate: GitPullRequest,
 };
 
-const STEP_DURATION_MS = 2400;
+const STEP_DURATION_MS = 4800;
 
 export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) {
   const [routeId, setRouteId] = useState<CanvasRouteMode['id']>('pr');
@@ -256,7 +256,7 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
                           scaleX: wireActive ? 1 : wireInFlight ? 1 : 0,
                           opacity: routeId === 'drop' && idx >= 1 ? 0.15 : 1,
                         }}
-                        transition={{ duration: 0.45, ease: 'easeOut' }}
+                        transition={{ duration: 0.75, ease: 'easeOut' }}
                         style={{ originX: 0 }}
                         className={`h-full w-full ${
                           routeId === 'hitl' && idx === 2
@@ -273,9 +273,9 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
                             opacity: [0, 1, 1, 0],
                           }}
                           transition={{
-                            duration: 1.35,
+                            duration: 2.6,
                             repeat: Infinity,
-                            delay: idx * 0.28,
+                            delay: idx * 0.45,
                             ease: 'easeInOut',
                           }}
                           className={`absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
