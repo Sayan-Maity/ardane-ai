@@ -48,7 +48,7 @@ export function ParticleWordmarkFooter({ onJoinWaitlist }: ParticleWordmarkFoote
       if (!octx) return;
 
       const fontSize = Math.min(w * 0.165, 118);
-      octx.font = `800 ${fontSize}px Sora, Inter, sans-serif`;
+      octx.font = `800 ${fontSize}px Inter, ui-sans-serif, system-ui, sans-serif`;
       octx.textAlign = 'center';
       octx.textBaseline = 'middle';
       octx.fillStyle = '#fff';

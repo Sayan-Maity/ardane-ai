@@ -102,7 +102,7 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
             <h1 className="font-[family-name:var(--font-display)] text-4xl font-extrabold tracking-[-0.04em] text-white sm:text-6xl leading-[1.03]">
               Ship the fix{' '}
               <span className="text-zinc-500">before users hit</span>{' '}
-              <span className="inline-block min-w-[200px] font-[family-name:var(--font-serif-accent)] italic font-normal text-[1.12em] text-[#5eead4]">
+              <span className="inline-block min-w-[200px] font-mono font-bold tracking-[-0.03em] text-[#5eead4]">
                 <AnimatePresence mode="wait">
                   <motion.span
                     key={MORPH_WORDS[wordIndex]}

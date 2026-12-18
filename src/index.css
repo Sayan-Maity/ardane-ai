@@ -1,10 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
-  --font-serif-accent: 'Instrument Serif', Georgia, serif;
+  --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
