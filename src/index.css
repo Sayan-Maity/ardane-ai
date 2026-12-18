@@ -9,22 +9,22 @@
 
 :root {
   color-scheme: dark;
-  --obsidian: #06070a;
-  --surface: #0c0e13;
-  --surface-elevated: #12151d;
+  --obsidian: #080a0f;
+  --surface: #0f131d;
+  --surface-elevated: #151b29;
   --border-hairline: rgba(255, 255, 255, 0.09);
-  --acid: #d9ff3f;
-  --cobalt: #2b63ff;
-  --mint: #3ee89e;
-  --amber: #ffb020;
-  --crimson: #ff4d6d;
+  --wisp: #5eead4;
+  --cyan: #38bdf8;
+  --emerald: #34d399;
+  --amber: #fbbf24;
+  --crimson: #fb7185;
   --cream: #f3f1eb;
 }
 
 html {
   scroll-behavior: smooth;
   background-color: var(--obsidian);
-  color: #f4f5f7;
+  color: #f4f6fb;
   font-family: var(--font-sans);
 }
 
@@ -34,26 +34,13 @@ body {
   background-color: var(--obsidian);
 }
 
-/* Perspective 3D wireframe grid (Caldrane-inspired) */
-.perspective-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-  background-size: 46px 46px;
-  transform: perspective(620px) rotateX(62deg);
-  transform-origin: center top;
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, black 30%, transparent 88%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, black 30%, transparent 88%);
-}
-
-/* Subtle halftone dot grid */
 .dot-matrix {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
 .dot-matrix-dark {
-  background-image: radial-gradient(rgba(10, 11, 14, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(8, 10, 15, 0.14) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
@@ -88,11 +75,11 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #06070a;
+  background: #080a0f;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #232836;
+  background: #1e2638;
   border-radius: 9999px;
 }
 
@@ -147,7 +134,7 @@ body {
 }
 
 .ardane-wisp-ambient {
-  filter: drop-shadow(0 4px 12px rgba(94, 234, 212, 0.3));
+  filter: drop-shadow(0 4px 12px rgba(94, 234, 212, 0.32));
 }
 
 .ardane-wisp-ambient .ardane-wisp-bob {
@@ -161,7 +148,7 @@ body {
 .group:hover .ardane-wisp,
 .ardane-wisp:hover {
   transform: translateY(-2px) scale(1.09);
-  filter: drop-shadow(0 4px 10px rgba(94, 234, 212, 0.38));
+  filter: drop-shadow(0 4px 10px rgba(94, 234, 212, 0.42));
 }
 
 .group:hover .ardane-wisp .ardane-wisp-bob,
@@ -173,4 +160,3 @@ body {
 .ardane-wisp:hover .ardane-wisp-eye {
   animation: ardane-wisp-blink 0.34s ease-in-out 1;
 }
-

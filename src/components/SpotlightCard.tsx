@@ -11,7 +11,7 @@ interface SpotlightCardProps {
 export function SpotlightCard({
   children,
   className = '',
-  spotlightColor = 'rgba(94, 234, 212, 0.12)',
+  spotlightColor = 'rgba(94, 234, 212, 0.11)',
   onClick,
 }: SpotlightCardProps) {
   const mouseX = useMotionValue(-300);
@@ -35,7 +35,7 @@ export function SpotlightCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
-      className={`group relative overflow-hidden rounded-3xl border border-[#232d42] bg-[#111622] ${className}`}
+      className={`group relative overflow-hidden rounded-3xl border border-white/10 bg-[#0f131d] ${className}`}
     >
       <motion.div
         aria-hidden="true"

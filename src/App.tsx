@@ -19,7 +19,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#06070a] text-[#f4f5f7]">
+    <div className="relative min-h-screen bg-[#080a0f] text-[#f4f6fb]">
       <InteractiveBackdrop />
       <ScrollProgressHUD />
       <FloatingNav onJoinWaitlist={openWaitlist} />

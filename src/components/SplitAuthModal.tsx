@@ -77,7 +77,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
       for (let y = 8; y < canvas.height; y += 11) {
         for (let x = 8; x < canvas.width; x += 11) {
           const wave = Math.sin(x * 0.035 + t * 0.0018) * Math.cos(y * 0.035 - t * 0.0012);
-          ctx.fillStyle = wave > 0.25 ? '#d9ff3f' : wave > -0.15 ? '#2b63ff' : '#3ee89e';
+          ctx.fillStyle = wave > 0.25 ? '#5eead4' : wave > -0.15 ? '#38bdf8' : '#34d399';
           ctx.globalAlpha = 0.12 + Math.abs(wave) * 0.42;
           ctx.fillRect(x, y, 3, 3);
         }
@@ -140,7 +140,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative grid w-full max-w-3xl grid-cols-1 overflow-hidden rounded-3xl border border-white/12 bg-[#0c0e13] shadow-2xl md:grid-cols-12"
+            className="relative grid w-full max-w-3xl grid-cols-1 overflow-hidden rounded-3xl border border-white/12 bg-[#0f131d] shadow-2xl md:grid-cols-12"
           >
             <button
               type="button"
@@ -158,7 +158,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
                 <span className="font-[family-name:var(--font-display)] text-sm font-bold text-white">
                   Ardane
                 </span>
-                <span className="rounded-full border border-[#d9ff3f]/35 bg-[#d9ff3f]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#d9ff3f]">
+                <span className="rounded-full border border-[#5eead4]/35 bg-[#5eead4]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#5eead4]">
                   EARLY ACCESS
                 </span>
               </div>
@@ -169,7 +169,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
                   animate={{ opacity: 1, y: 0 }}
                   className="space-y-4 pt-2"
                 >
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#3ee89e]/35 bg-[#3ee89e]/10 px-3 py-1 font-mono text-xs font-semibold text-[#3ee89e]">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#34d399]/35 bg-[#34d399]/10 px-3 py-1 font-mono text-xs font-semibold text-[#34d399]">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Queue #{record.ticket} · Confirmed
                   </div>
@@ -186,7 +186,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-white/10 bg-[#07090d] p-3.5 font-mono text-[11px] text-zinc-300 space-y-1">
+                  <div className="rounded-2xl border border-white/10 bg-[#080a0f] p-3.5 font-mono text-[11px] text-zinc-300 space-y-1">
                     <div>
                       <span className="text-zinc-500">stack:</span>{' '}
                       {record.stack.length > 0 ? record.stack.join(' · ') : 'Full platform'}
@@ -202,7 +202,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
                     <button
                       type="button"
                       onClick={onClose}
-                      className="cursor-pointer rounded-xl bg-[#d9ff3f] px-4 py-2 text-xs font-bold text-[#06070a] transition hover:bg-[#e5ff70]"
+                      className="cursor-pointer rounded-xl bg-[#f8fafc] px-4 py-2 text-xs font-bold text-[#080a0f] transition hover:bg-[#5eead4]"
                     >
                       Back to Preview
                     </button>
@@ -244,7 +244,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@company.com"
-                        className="w-full rounded-xl border border-white/10 bg-[#07090d] px-3.5 py-2.5 text-xs text-white outline-none focus:border-[#d9ff3f]"
+                        className="w-full rounded-xl border border-white/10 bg-[#080a0f] px-3.5 py-2.5 text-xs text-white outline-none focus:border-[#5eead4]"
                       />
                     </div>
 
@@ -262,7 +262,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
                         value={repo}
                         onChange={(e) => setRepo(e.target.value)}
                         placeholder="acme/storefront-api"
-                        className="w-full rounded-xl border border-white/10 bg-[#07090d] px-3.5 py-2.5 font-mono text-xs text-white outline-none focus:border-[#d9ff3f]"
+                        className="w-full rounded-xl border border-white/10 bg-[#080a0f] px-3.5 py-2.5 font-mono text-xs text-white outline-none focus:border-[#5eead4]"
                       />
                     </div>
 
@@ -278,7 +278,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
                               onClick={() => toggleStack(item)}
                               className={`cursor-pointer rounded-full border px-2.5 py-1 font-mono text-[11px] transition ${
                                 active
-                                  ? 'border-[#3ee89e]/60 bg-[#3ee89e]/15 text-[#3ee89e]'
+                                  ? 'border-[#5eead4]/60 bg-[#5eead4]/15 text-[#5eead4]'
                                   : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/25'
                               }`}
                             >
@@ -291,7 +291,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
 
                     <button
                       type="submit"
-                      className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#d9ff3f] py-2.5 text-xs font-bold text-[#06070a] transition hover:bg-[#e5ff70]"
+                      className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#f8fafc] py-2.5 text-xs font-bold text-[#080a0f] transition hover:bg-[#5eead4]"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
                       Join Waitlist →
@@ -302,13 +302,13 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
             </div>
 
             {/* Right Animated Dither Shader Field */}
-            <div className="relative hidden flex-col justify-between overflow-hidden border-l border-white/10 bg-[#07090d] p-7 md:col-span-6 md:flex">
+            <div className="relative hidden flex-col justify-between overflow-hidden border-l border-white/10 bg-[#080a0f] p-7 md:col-span-6 md:flex">
               <canvas
                 ref={canvasRef}
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 h-full w-full opacity-70"
               />
-              <span className="relative z-10 w-fit rounded-full border border-[#d9ff3f]/35 bg-black/60 px-3 py-1 font-mono text-[11px] font-semibold text-[#d9ff3f] backdrop-blur">
+              <span className="relative z-10 w-fit rounded-full border border-[#5eead4]/35 bg-black/60 px-3 py-1 font-mono text-[11px] font-semibold text-[#5eead4] backdrop-blur">
                 WEEKLY BATCHES · ZERO-LLM SHIELD
               </span>
 

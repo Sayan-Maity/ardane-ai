@@ -68,11 +68,11 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
       {/* Ambient Radial Glows */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-16 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-[#2b63ff]/14 blur-[140px]"
+        className="pointer-events-none absolute left-1/2 top-16 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-[#38bdf8]/12 blur-[140px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[12%] top-32 h-[260px] w-[360px] rounded-full bg-[#d9ff3f]/8 blur-[120px]"
+        className="pointer-events-none absolute right-[12%] top-32 h-[260px] w-[360px] rounded-full bg-[#5eead4]/10 blur-[120px]"
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
@@ -90,19 +90,19 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
-              className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-xs font-medium text-zinc-200 transition hover:border-[#d9ff3f]/50 no-underline"
+              className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-xs font-medium text-zinc-200 transition hover:border-[#5eead4]/50 no-underline"
             >
-              <span className="rounded-full bg-[#d9ff3f] px-2 py-0.5 font-mono text-[10px] font-bold text-[#06070a]">
+              <span className="rounded-full bg-[#5eead4] px-2 py-0.5 font-mono text-[10px] font-bold text-[#080a0f]">
                 NEW
               </span>
               <span>Reproduce-First Autonomous PR Agent</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#d9ff3f]" />
+              <ArrowRight className="h-3.5 w-3.5 text-[#5eead4]" />
             </motion.a>
 
             <h1 className="font-[family-name:var(--font-display)] text-4xl font-extrabold tracking-[-0.04em] text-white sm:text-6xl leading-[1.03]">
               Ship the fix{' '}
               <span className="text-zinc-500">before users hit</span>{' '}
-              <span className="inline-block min-w-[200px] font-[family-name:var(--font-serif-accent)] italic font-normal text-[1.12em] text-[#d9ff3f]">
+              <span className="inline-block min-w-[200px] font-[family-name:var(--font-serif-accent)] italic font-normal text-[1.12em] text-[#5eead4]">
                 <AnimatePresence mode="wait">
                   <motion.span
                     key={MORPH_WORDS[wordIndex]}
@@ -120,7 +120,7 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
 
             <p className="max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
               Sentry alerts stream in. Ardane scrubs PII and drops browser noise at{' '}
-              <span className="font-mono font-semibold text-[#3ee89e]">$0.00</span>, writes a
+              <span className="font-mono font-semibold text-[#34d399]">$0.00</span>, writes a
               failing Vitest reproduction first, verifies baseline test checksums, and pauses for
               your sign-off before opening a GitHub PR.
             </p>
@@ -128,7 +128,7 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
             {/* Inline Probe Bar */}
             <form
               onSubmit={handleProbeSubmit}
-              className="flex flex-col gap-2 rounded-2xl border border-white/12 bg-[#0c0e13]/95 p-2 shadow-2xl sm:flex-row sm:items-center"
+              className="flex flex-col gap-2 rounded-2xl border border-white/12 bg-[#0f131d]/95 p-2 shadow-2xl sm:flex-row sm:items-center"
             >
               <div className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5">
                 <Terminal className="h-4 w-4 shrink-0 text-zinc-500" />
@@ -145,9 +145,9 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
               </div>
               <button
                 type="submit"
-                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#2b63ff] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#3d72ff] active:scale-[0.98]"
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/18 active:scale-[0.98]"
               >
-                <Play className="h-3.5 w-3.5 fill-current" />
+                <Play className="h-3.5 w-3.5 fill-current text-[#5eead4]" />
                 Simulate Triage
               </button>
             </form>
@@ -157,14 +157,14 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={onJoinWaitlist}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#d9ff3f] px-5 py-3 text-xs font-bold text-[#06070a] shadow-[0_0_32px_rgba(217,255,63,0.22)] transition hover:bg-[#e5ff70] active:scale-[0.98] sm:text-sm"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#f8fafc] px-5 py-3 text-xs font-bold text-[#080a0f] shadow-[0_0_28px_rgba(94,234,212,0.18)] transition hover:bg-[#5eead4] active:scale-[0.98] sm:text-sm"
               >
                 <Sparkles className="h-4 w-4" />
                 Join Waitlist
               </button>
               <a
                 href="#sandbox"
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-5 py-3 text-xs font-semibold text-white transition hover:border-white/30 hover:bg-white/[0.08] sm:text-sm no-underline"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-5 py-3 text-xs font-semibold text-white transition hover:border-[#5eead4]/45 hover:bg-white/[0.08] sm:text-sm no-underline"
               >
                 Explore Live Sandbox
               </a>
@@ -172,11 +172,11 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 font-mono text-[11px] text-zinc-400">
               <span className="inline-flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-[#3ee89e]" />
+                <Lock className="h-3.5 w-3.5 text-[#34d399]" />
                 AES-256-GCM vault
               </span>
-              <span className="text-[#3ee89e]">{'{PII:SCRUBBED}'}</span>
-              <span className="text-[#d9ff3f]">{'{VITEST:FAIL→PASS}'}</span>
+              <span className="text-[#34d399]">{'{PII:SCRUBBED}'}</span>
+              <span className="text-[#5eead4]">{'{VITEST:FAIL→PASS}'}</span>
               <span className="text-zinc-300">{'{CHECKSUM:LOCKED}'}</span>
             </div>
           </motion.div>
@@ -208,7 +208,7 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
                       }}
                       className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition ${
                         active
-                          ? 'border-[#d9ff3f]/60 bg-[#d9ff3f]/12 text-[#d9ff3f]'
+                          ? 'border-[#5eead4]/60 bg-[#5eead4]/12 text-[#5eead4]'
                           : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/25 hover:text-white'
                       }`}
                     >
@@ -220,7 +220,7 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
             </div>
 
             {/* macOS Terminal Card */}
-            <div className="overflow-hidden rounded-3xl border border-white/12 bg-[#0b0d12]/95 shadow-[0_30px_90px_rgba(0,0,0,0.75)] backdrop-blur-xl">
+            <div className="overflow-hidden rounded-3xl border border-white/12 bg-[#0b0e16]/95 shadow-[0_30px_90px_rgba(0,0,0,0.75)] backdrop-blur-xl">
               <div className="flex items-center justify-between border-b border-white/8 px-4 py-3">
                 <div className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
@@ -233,10 +233,10 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
                 <span
                   className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold ${
                     scenario.badgeTone === 'mint'
-                      ? 'bg-[#3ee89e]/15 text-[#3ee89e]'
+                      ? 'bg-[#34d399]/15 text-[#34d399]'
                       : scenario.badgeTone === 'amber'
-                        ? 'bg-[#ffb020]/15 text-[#ffb020]'
-                        : 'bg-[#d9ff3f]/15 text-[#d9ff3f]'
+                        ? 'bg-[#fbbf24]/15 text-[#fbbf24]'
+                        : 'bg-[#5eead4]/15 text-[#5eead4]'
                   }`}
                 >
                   {scenario.badge}
@@ -249,11 +249,11 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
                     i === 0 ? line.text.replace(scenario.repo, displayRepo) : line.text;
                   const toneColor =
                     line.tone === 'mint'
-                      ? 'text-[#3ee89e]'
+                      ? 'text-[#34d399]'
                       : line.tone === 'acid'
-                        ? 'text-[#d9ff3f]'
+                        ? 'text-[#5eead4]'
                         : line.tone === 'amber'
-                          ? 'text-[#ffb020]'
+                          ? 'text-[#fbbf24]'
                           : line.tone === 'white'
                             ? 'text-white font-semibold'
                             : 'text-zinc-400';
@@ -276,7 +276,7 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/8 bg-white/[0.02] px-5 py-3 font-mono text-xs">
-                <span className="font-semibold text-[#3ee89e]">{scenario.costText}</span>
+                <span className="font-semibold text-[#34d399]">{scenario.costText}</span>
                 <span className="text-zinc-400">{scenario.gateText}</span>
               </div>
             </div>

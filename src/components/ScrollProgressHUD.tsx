@@ -43,11 +43,11 @@ export function ScrollProgressHUD() {
         aria-label="Scroll section telemetry"
         className="fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-2 xl:flex"
       >
-        <div className="mb-1 rounded-full border border-[#232d42] bg-[#111622]/90 px-2.5 py-1 font-mono text-[10px] font-bold text-[#5eead4] backdrop-blur">
+        <div className="mb-1 rounded-full border border-white/10 bg-[#0f131d]/85 px-2.5 py-1 font-mono text-[10px] font-bold text-[#5eead4] backdrop-blur">
           {String(percent).padStart(2, '0')}%
         </div>
 
-        <div className="flex flex-col items-end gap-1.5 rounded-2xl border border-[#232d42] bg-[#111622]/80 p-2 backdrop-blur-md">
+        <div className="flex flex-col items-end gap-1.5 rounded-2xl border border-white/8 bg-[#0f131d]/75 p-2 backdrop-blur-md">
           {WAYPOINTS.map((wp, idx) => {
             const active = idx === activeIdx;
             return (
@@ -57,13 +57,13 @@ export function ScrollProgressHUD() {
                 className={`group flex items-center gap-2 rounded-lg px-2 py-1 font-mono text-[10px] transition no-underline ${
                   active
                     ? 'bg-white/10 font-bold text-[#5eead4]'
-                    : 'text-[#8ea0b8] hover:text-[#f3f6fb]'
+                    : 'text-zinc-500 hover:text-zinc-200'
                 }`}
               >
                 <span>{wp.label}</span>
                 <span
                   className={`h-1.5 w-1.5 rounded-full transition ${
-                    active ? 'bg-[#5eead4] shadow-[0_0_8px_#5eead4]' : 'bg-[#2a3650] group-hover:bg-[#8ea0b8]'
+                    active ? 'bg-[#5eead4] shadow-[0_0_8px_#5eead4]' : 'bg-zinc-700 group-hover:bg-zinc-400'
                   }`}
                 />
               </a>

@@ -121,7 +121,7 @@ export function ParticleWordmarkFooter({ onJoinWaitlist }: ParticleWordmarkFoote
         p.x += p.vx;
         p.y += p.vy;
 
-        ctx.fillStyle = p.accent ? '#d9ff3f' : '#e4e4e7';
+        ctx.fillStyle = p.accent ? '#5eead4' : '#e4e4e7';
         ctx.globalAlpha = p.accent ? 0.92 : 0.7;
         ctx.beginPath();
         ctx.arc(p.x, p.y, 1.45, 0, Math.PI * 2);
@@ -141,7 +141,7 @@ export function ParticleWordmarkFooter({ onJoinWaitlist }: ParticleWordmarkFoote
 
   return (
     <footer className="relative z-10 mx-auto max-w-6xl px-4 pt-8 pb-14 sm:px-6">
-      <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#0b0d13]">
+      <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#0f131d]">
         <div className="grid grid-cols-1 items-center gap-6 px-6 py-12 sm:px-10 lg:grid-cols-12">
           <div className="space-y-3 lg:col-span-7">
             <h2 className="font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
@@ -156,7 +156,7 @@ export function ParticleWordmarkFooter({ onJoinWaitlist }: ParticleWordmarkFoote
             <button
               type="button"
               onClick={onJoinWaitlist}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#d9ff3f] px-5 py-3 text-sm font-bold text-[#06070a] transition hover:bg-[#e5ff70]"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#f8fafc] px-5 py-3 text-sm font-bold text-[#080a0f] transition hover:bg-[#5eead4]"
             >
               <Sparkles className="h-4 w-4" />
               Join Waitlist
@@ -172,7 +172,7 @@ export function ParticleWordmarkFooter({ onJoinWaitlist }: ParticleWordmarkFoote
         </div>
 
         {/* Interactive Stippled Wordmark (Hover cursor repels particles!) */}
-        <div className="border-t border-white/8 bg-[#06070a] px-4 pt-6 pb-5">
+        <div className="border-t border-white/8 bg-[#080a0f] px-4 pt-6 pb-5">
           <canvas
             ref={canvasRef}
             onMouseMove={(e) => {

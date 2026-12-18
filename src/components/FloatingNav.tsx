@@ -31,7 +31,7 @@ export function FloatingNav({ onJoinWaitlist }: FloatingNavProps) {
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         className={`mx-auto flex items-center justify-between gap-3 transition-all duration-300 ${
           scrolled
-            ? 'max-w-[880px] rounded-full border border-white/12 bg-[#111216]/85 px-3.5 py-2 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_14px_45px_rgba(0,0,0,0.55)]'
+            ? 'max-w-[820px] rounded-full border border-white/12 bg-[#0f131d]/85 px-3.5 py-2 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_14px_45px_rgba(0,0,0,0.55)]'
             : 'max-w-6xl rounded-full border border-transparent bg-transparent px-1 py-1.5'
         }`}
       >
@@ -41,21 +41,15 @@ export function FloatingNav({ onJoinWaitlist }: FloatingNavProps) {
           <span className="font-[family-name:var(--font-display)] text-sm font-bold tracking-tight text-white">
             Ardane
           </span>
-          {!scrolled && (
-            <span className="hidden items-center gap-1.5 rounded-full border border-[#3ee89e]/30 bg-[#3ee89e]/10 px-2 py-0.5 font-mono text-[11px] font-medium text-[#3ee89e] sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#3ee89e] animate-pulse" />
-              Live
-            </span>
-          )}
         </a>
 
-        {/* Center Nav Pill (Standalone glass pill at top, seamlessly merges on scroll) */}
+        {/* Center Nav Pill */}
         <nav
           onMouseLeave={() => setHoveredHref(null)}
           className={`hidden items-center gap-0.5 rounded-full p-1 transition-all duration-300 md:flex ${
             scrolled
               ? 'border border-transparent bg-transparent'
-              : 'border border-white/10 bg-[#111216]/75 backdrop-blur-xl'
+              : 'border border-white/10 bg-[#0f131d]/80 backdrop-blur-xl'
           }`}
         >
           {NAV_LINKS.map((item) => (
@@ -77,18 +71,12 @@ export function FloatingNav({ onJoinWaitlist }: FloatingNavProps) {
           ))}
         </nav>
 
-        {/* Actions */}
+        {/* Actions (Crisp monochrome white pill so Ardane Wisp teal stays clean) */}
         <div className="flex items-center gap-2">
-          <a
-            href="#sandbox"
-            className="hidden cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:text-white sm:inline-flex no-underline"
-          >
-            Live Sandbox
-          </a>
           <button
             type="button"
             onClick={onJoinWaitlist}
-            className="group inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#d9ff3f] px-3.5 py-1.5 text-xs font-bold text-[#06070a] transition hover:bg-[#e5ff70] active:scale-[0.965]"
+            className="group inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#f8fafc] px-4 py-1.5 text-xs font-bold text-[#080a0f] shadow-[0_0_20px_rgba(94,234,212,0.16)] transition hover:bg-[#5eead4] active:scale-[0.965]"
           >
             <span>Join Waitlist</span>
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]" />

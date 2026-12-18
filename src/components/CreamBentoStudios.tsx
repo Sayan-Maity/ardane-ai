@@ -38,7 +38,7 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
 
   const mouseX = useMotionValue(-300);
   const mouseY = useMotionValue(-300);
-  const creamSpotlight = useMotionTemplate`radial-gradient(420px circle at ${mouseX}px ${mouseY}px, rgba(43, 99, 255, 0.08), transparent 72%)`;
+  const creamSpotlight = useMotionTemplate`radial-gradient(420px circle at ${mouseX}px ${mouseY}px, rgba(56, 189, 248, 0.08), transparent 72%)`;
 
   // Studio 1: Zero-LLM Shield
   const [activePreset, setActivePreset] = useState<keyof typeof SHIELD_PRESETS>('secrets');
@@ -117,8 +117,8 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
     }
     return {
       tier: 'AUTO DRAFT PR',
-      tone: 'bg-[#0a0b0e] text-[#d9ff3f]',
-      border: 'border-emerald-600/35',
+      tone: 'bg-[#080a0f] text-[#5eead4]',
+      border: 'border-teal-600/35',
       reason: 'Verified Vitest proof, clean secret scan, low blast radius, confidence ≥ 0.90.',
     };
   }, [hasLeakedSecret, touchesSensitive, filesChanged, diffLines, confidence]);
@@ -149,7 +149,7 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
         />
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#2b63ff]">
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#0284c7]">
               You call the shots
             </span>
             <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight sm:text-4xl">
@@ -159,10 +159,10 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
           <button
             type="button"
             onClick={onJoinWaitlist}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0a0b0e] px-4 py-2 text-xs font-bold text-[#f3f1eb] transition hover:bg-zinc-800"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#080a0f] px-4 py-2 text-xs font-bold text-[#f3f1eb] transition hover:bg-[#151b29]"
           >
             Join waitlist for early access
-            <ArrowUpRight className="h-3.5 w-3.5 text-[#d9ff3f]" />
+            <ArrowUpRight className="h-3.5 w-3.5 text-[#5eead4]" />
           </button>
         </div>
 
@@ -172,7 +172,7 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0a0b0e] text-[#3ee89e]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#080a0f] text-[#5eead4]">
                     <Shield className="h-4 w-4" />
                   </span>
                   <div>
@@ -198,8 +198,8 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
                       }}
                       className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition ${
                         isActive
-                          ? 'border-[#0a0b0e] bg-[#0a0b0e] text-[#d9ff3f]'
-                          : 'border-black/10 bg-[#f3f1eb] text-[#0a0b0e] hover:border-black/30'
+                          ? 'border-[#080a0f] bg-[#080a0f] text-[#5eead4]'
+                          : 'border-black/10 bg-[#f3f1eb] text-[#080a0f] hover:border-black/30'
                       }`}
                     >
                       {SHIELD_PRESETS[k].label}
@@ -218,7 +218,7 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
                   rows={6}
                   value={rawInput}
                   onChange={(e) => setRawInput(e.target.value)}
-                  className="mt-1.5 w-full rounded-2xl border border-black/12 bg-[#0b0d12] p-3 font-mono text-xs text-zinc-100 outline-none focus:border-[#2b63ff]"
+                  className="mt-1.5 w-full rounded-2xl border border-black/12 bg-[#0b0e16] p-3 font-mono text-xs text-zinc-100 outline-none focus:border-[#0284c7]"
                 />
               </div>
 
@@ -235,7 +235,7 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
                       className={`rounded-md px-2 py-0.5 font-bold ${
                         shieldResult.isNoise
                           ? 'bg-amber-500/20 text-amber-900'
-                          : 'bg-[#2b63ff]/15 text-[#2b63ff]'
+                          : 'bg-[#0284c7]/15 text-[#0284c7]'
                       }`}
                     >
                       {shieldResult.isNoise ? 'DROPPED ($0)' : 'ACTIONABLE'}
@@ -251,7 +251,7 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
             <button
               type="button"
               onClick={onJoinWaitlist}
-              className="mt-4 inline-flex w-fit cursor-pointer items-center gap-1 text-xs font-bold text-[#2b63ff] hover:underline"
+              className="mt-4 inline-flex w-fit cursor-pointer items-center gap-1 text-xs font-bold text-[#0284c7] hover:underline"
             >
               Join waitlist to protect your Sentry stream
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -262,7 +262,7 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
           <div className="flex flex-col justify-between rounded-3xl border border-black/10 bg-white/90 p-5 shadow-sm sm:p-6 lg:col-span-6">
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0a0b0e] text-[#d9ff3f]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#080a0f] text-[#5eead4]">
                   <SlidersHorizontal className="h-4 w-4" />
                 </span>
                 <div>
@@ -364,7 +364,7 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
             <button
               type="button"
               onClick={onJoinWaitlist}
-              className="mt-4 inline-flex w-fit cursor-pointer items-center gap-1 text-xs font-bold text-[#2b63ff] hover:underline"
+              className="mt-4 inline-flex w-fit cursor-pointer items-center gap-1 text-xs font-bold text-[#0284c7] hover:underline"
             >
               Join waitlist for gated autonomous PRs
               <ArrowUpRight className="h-3.5 w-3.5" />
