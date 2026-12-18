@@ -6,28 +6,12 @@ import {
   useScroll,
   useTransform,
 } from 'framer-motion';
-import { ArrowUpRight, Shield, SlidersHorizontal } from 'lucide-react';
+import { Shield, SlidersHorizontal } from 'lucide-react';
+import { SHIELD_PRESETS } from '../constants';
+import type { ShieldPresetKey } from '../types';
+import { evaluateRiskGate, scrubTelemetryPayload } from '../utils';
 
-interface CreamBentoStudiosProps {
-  onJoinWaitlist: () => void;
-}
-
-const SHIELD_PRESETS = {
-  secrets: {
-    label: 'Leaked JWT + DB Creds',
-    text: `Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyXzEyMyJ9.sig987654\nError: Connection failed at postgresql://admin:sup3rS3cret@db.acme.internal:5432/prod\nUser: sarah.chen@acme.dev | Sentry Token: sntryu_99aabbccddeeff112233`,
-  },
-  noise: {
-    label: 'ResizeObserver Noise',
-    text: `ResizeObserver loop completed with undelivered notifications\nTriggered by chrome-extension://nkbihfbeogaeaoehlefnkodbefgpgknn/inpage.js\nUser email: dev@acme.dev`,
-  },
-  clean: {
-    label: 'Actionable Crash',
-    text: `TypeError: Cannot read properties of undefined (reading 'currency')\n  at formatOrderTotal (src/cart/totals.ts:44:19)\n  at processCheckout (src/cart/checkout.ts:112:8)`,
-  },
-};
-
-export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
+export function CreamBentoStudios() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -41,39 +25,10 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
   const creamSpotlight = useMotionTemplate`radial-gradient(420px circle at ${mouseX}px ${mouseY}px, rgba(56, 189, 248, 0.08), transparent 72%)`;
 
   // Studio 1: Zero-LLM Shield
-  const [activePreset, setActivePreset] = useState<keyof typeof SHIELD_PRESETS>('secrets');
+  const [activePreset, setActivePreset] = useState<ShieldPresetKey>('secrets');
   const [rawInput, setRawInput] = useState(SHIELD_PRESETS.secrets.text);
 
-  const shieldResult = useMemo(() => {
-    let redactions = 0;
-    const sub = (
-      str: string,
-      regex: RegExp,
-      rep: string | ((...args: string[]) => string)
-    ) =>
-      str.replace(regex, (...args) => {
-        redactions += 1;
-        return typeof rep === 'function' ? rep(...args) : rep;
-      });
-
-    let out = rawInput;
-    out = sub(out, /Bearer\s+[A-Za-z0-9._-]{8,}/gi, 'Bearer [TOKEN_REDACTED]');
-    out = sub(out, /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\b/g, '[JWT_REDACTED]');
-    out = sub(out, /\b(gh[pousr]_[A-Za-z0-9_]{12,}|sntry[a-z]?_[A-Za-z0-9_]{12,})\b/g, '[SECRET_REDACTED]');
-    out = sub(
-      out,
-      /\b(postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis):\/\/[^:\s/]+:[^@\s/]+@/gi,
-      (_match, proto) => `${proto}://[USER_REDACTED]:[PASS_REDACTED]@`
-    );
-    out = sub(out, /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[EMAIL_REDACTED]');
-
-    const isNoise =
-      /ResizeObserver loop (limit exceeded|completed with undelivered notifications)/i.test(rawInput) ||
-      /\bAbortError\b|signal is aborted/i.test(rawInput) ||
-      /(chrome-extension|moz-extension|safari-extension):\/\//i.test(rawInput);
-
-    return { out, redactions, isNoise };
-  }, [rawInput]);
+  const shieldResult = useMemo(() => scrubTelemetryPayload(rawInput), [rawInput]);
 
   // Studio 2: Risk-Tier Matrix Simulator
   const [filesChanged, setFilesChanged] = useState(2);
@@ -82,46 +37,17 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
   const [touchesSensitive, setTouchesSensitive] = useState(false);
   const [hasLeakedSecret, setHasLeakedSecret] = useState(false);
 
-  const gateDecision = useMemo(() => {
-    if (hasLeakedSecret) {
-      return {
-        tier: 'BLOCKED · ISSUE ONLY',
-        tone: 'bg-rose-600 text-white',
-        border: 'border-rose-500/40',
-        reason: 'Output secret scanner detected a potential credential in the generated diff.',
-      };
-    }
-    if (touchesSensitive) {
-      return {
-        tier: 'PAUSED FOR HITL',
-        tone: 'bg-amber-400 text-[#0a0b0e]',
-        border: 'border-amber-500/45',
-        reason: 'Touches sensitive path (auth/payments/db/schema) — human sign-off mandatory.',
-      };
-    }
-    if (filesChanged > 4 || diffLines > 220) {
-      return {
-        tier: 'PAUSED FOR HITL',
-        tone: 'bg-amber-400 text-[#0a0b0e]',
-        border: 'border-amber-500/45',
-        reason: `Blast radius (${filesChanged} files, ${diffLines} lines) exceeds auto-PR cap (4 files / 220 lines).`,
-      };
-    }
-    if (confidence < 0.9) {
-      return {
-        tier: 'PAUSED FOR HITL',
-        tone: 'bg-amber-400 text-[#0a0b0e]',
-        border: 'border-amber-500/45',
-        reason: `Confidence ${confidence.toFixed(2)} is below 0.90 autonomous threshold.`,
-      };
-    }
-    return {
-      tier: 'AUTO DRAFT PR',
-      tone: 'bg-[#080a0f] text-[#5eead4]',
-      border: 'border-teal-600/35',
-      reason: 'Verified Vitest proof, clean secret scan, low blast radius, confidence ≥ 0.90.',
-    };
-  }, [hasLeakedSecret, touchesSensitive, filesChanged, diffLines, confidence]);
+  const gateDecision = useMemo(
+    () =>
+      evaluateRiskGate({
+        filesChanged,
+        diffLines,
+        confidence,
+        touchesSensitive,
+        hasLeakedSecret,
+      }),
+    [filesChanged, diffLines, confidence, touchesSensitive, hasLeakedSecret]
+  );
 
   return (
     <section
@@ -156,14 +82,6 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
               Try the guardrails before you connect a repo.
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={onJoinWaitlist}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#080a0f] px-4 py-2 text-xs font-bold text-[#f3f1eb] transition hover:bg-[#151b29]"
-          >
-            Join waitlist for early access
-            <ArrowUpRight className="h-3.5 w-3.5 text-[#5eead4]" />
-          </button>
         </div>
 
         <div className="relative z-10 mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -186,7 +104,7 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
               </div>
 
               <div className="flex flex-wrap gap-1.5">
-                {(Object.keys(SHIELD_PRESETS) as Array<keyof typeof SHIELD_PRESETS>).map((k) => {
+                {(Object.keys(SHIELD_PRESETS) as ShieldPresetKey[]).map((k) => {
                   const isActive = activePreset === k;
                   return (
                     <button
@@ -247,15 +165,6 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
                 </pre>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={onJoinWaitlist}
-              className="mt-4 inline-flex w-fit cursor-pointer items-center gap-1 text-xs font-bold text-[#0284c7] hover:underline"
-            >
-              Join waitlist to protect your Sentry stream
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
           </div>
 
           {/* Studio 2: Risk-Tier Matrix Simulator */}
@@ -360,15 +269,6 @@ export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
                 <p className="mt-2 text-xs leading-relaxed text-zinc-700">{gateDecision.reason}</p>
               </motion.div>
             </div>
-
-            <button
-              type="button"
-              onClick={onJoinWaitlist}
-              className="mt-4 inline-flex w-fit cursor-pointer items-center gap-1 text-xs font-bold text-[#0284c7] hover:underline"
-            >
-              Join waitlist for gated autonomous PRs
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
           </div>
         </div>
       </motion.div>

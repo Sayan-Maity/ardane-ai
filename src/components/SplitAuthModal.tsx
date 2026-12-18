@@ -1,43 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Sparkles, X } from 'lucide-react';
+import { WAITLIST_QUOTES, WAITLIST_STORAGE_KEY } from '../constants';
+import type { SplitAuthModalProps, WaitlistRecord } from '../types';
 import { ArdaneLogo } from './ArdaneLogo';
-
-interface SplitAuthModalProps {
-  open: boolean;
-  onClose: () => void;
-}
-
-const STACK_OPTIONS = ['Sentry', 'GitHub PRs', 'TypeScript / Vitest', 'BYOK Gemini'];
-
-const QUOTES = [
-  {
-    quote:
-      'Every production crash gets a failing test first, baseline checksums verified, and a clean PR waiting for review.',
-    author: 'Built for engineers tired of 3 AM stack traces',
-  },
-  {
-    quote:
-      'Zero-LLM pre-filtering dropped 70% of our browser noise before spending a fraction of a cent on inference.',
-    author: 'Deterministic guardrails before autonomous action',
-  },
-];
-
-interface WaitlistRecord {
-  email: string;
-  repo: string;
-  stack: string[];
-  ticket: number;
-}
 
 export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
   const [quoteIdx, setQuoteIdx] = useState(0);
   const [email, setEmail] = useState('');
-  const [repo, setRepo] = useState('');
-  const [selectedStack, setSelectedStack] = useState<string[]>(['Sentry', 'GitHub PRs']);
   const [record, setRecord] = useState<WaitlistRecord | null>(() => {
     try {
-      const saved = localStorage.getItem('ardane_waitlist_entry');
+      const saved = localStorage.getItem(WAITLIST_STORAGE_KEY);
       return saved ? (JSON.parse(saved) as WaitlistRecord) : null;
     } catch {
       return null;
@@ -49,7 +22,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
   useEffect(() => {
     if (!open) return;
     const timer = setInterval(() => {
-      setQuoteIdx((q) => (q + 1) % QUOTES.length);
+      setQuoteIdx((q) => (q + 1) % WAITLIST_QUOTES.length);
     }, 4500);
     return () => clearInterval(timer);
   }, [open]);
@@ -90,23 +63,15 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
     return () => cancelAnimationFrame(rafId);
   }, [open]);
 
-  const toggleStack = (item: string) => {
-    setSelectedStack((prev) =>
-      prev.includes(item) ? prev.filter((s) => s !== item) : [...prev, item]
-    );
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
     const next: WaitlistRecord = {
       email: email.trim(),
-      repo: repo.trim(),
-      stack: selectedStack,
       ticket: 418,
     };
     try {
-      localStorage.setItem('ardane_waitlist_entry', JSON.stringify(next));
+      localStorage.setItem(WAITLIST_STORAGE_KEY, JSON.stringify(next));
     } catch {
       // ignore storage quota errors
     }
@@ -115,13 +80,12 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
 
   const handleReset = () => {
     try {
-      localStorage.removeItem('ardane_waitlist_entry');
+      localStorage.removeItem(WAITLIST_STORAGE_KEY);
     } catch {
       // ignore
     }
     setRecord(null);
     setEmail('');
-    setRepo('');
   };
 
   return (
@@ -152,7 +116,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
             </button>
 
             {/* Left Waitlist Form / Confirmation */}
-            <div className="space-y-4 p-6 sm:p-8 md:col-span-6">
+            <div className="space-y-6 p-7 sm:p-9 md:col-span-6">
               <div className="flex items-center gap-2">
                 <ArdaneLogo size="sm" animate />
                 <span className="font-[family-name:var(--font-display)] text-sm font-bold text-white">
@@ -179,23 +143,10 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
                       You&apos;re on the Ardane waitlist.
                     </h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-                      We reserved early access for{' '}
+                      Reserved for{' '}
                       <span className="font-mono font-semibold text-white">{record.email}</span>.
-                      We onboard engineering teams in weekly batches and will send your invite
-                      shortly.
+                      Your invite will arrive shortly.
                     </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-white/10 bg-[#080a0f] p-3.5 font-mono text-[11px] text-zinc-300 space-y-1">
-                    <div>
-                      <span className="text-zinc-500">stack:</span>{' '}
-                      {record.stack.length > 0 ? record.stack.join(' · ') : 'Full platform'}
-                    </div>
-                    {record.repo && (
-                      <div>
-                        <span className="text-zinc-500">target:</span> {record.repo}
-                      </div>
-                    )}
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
@@ -222,8 +173,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
                       Join the Waitlist
                     </h3>
                     <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                      Reserve early access for your engineering team. Weekly onboarding batches—no
-                      spam, just your invite.
+                      Weekly onboarding batches. No spam.
                     </p>
                   </div>
 
@@ -233,7 +183,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
                         htmlFor="waitlist-email"
                         className="mb-1 block font-mono text-[11px] text-zinc-400"
                       >
-                        WORK EMAIL
+                        EMAIL
                       </label>
                       <input
                         id="waitlist-email"
@@ -246,47 +196,6 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
                         placeholder="you@company.com"
                         className="w-full rounded-xl border border-white/10 bg-[#080a0f] px-3.5 py-2.5 text-xs text-white outline-none focus:border-[#5eead4]"
                       />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="waitlist-repo"
-                        className="mb-1 block font-mono text-[11px] text-zinc-400"
-                      >
-                        GITHUB ORG OR REPO (OPTIONAL)
-                      </label>
-                      <input
-                        id="waitlist-repo"
-                        name="repo"
-                        type="text"
-                        value={repo}
-                        onChange={(e) => setRepo(e.target.value)}
-                        placeholder="acme/storefront-api"
-                        className="w-full rounded-xl border border-white/10 bg-[#080a0f] px-3.5 py-2.5 font-mono text-xs text-white outline-none focus:border-[#5eead4]"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="mb-1.5 font-mono text-[11px] text-zinc-400">YOUR STACK</div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {STACK_OPTIONS.map((item) => {
-                          const active = selectedStack.includes(item);
-                          return (
-                            <button
-                              key={item}
-                              type="button"
-                              onClick={() => toggleStack(item)}
-                              className={`cursor-pointer rounded-full border px-2.5 py-1 font-mono text-[11px] transition ${
-                                active
-                                  ? 'border-[#5eead4]/60 bg-[#5eead4]/15 text-[#5eead4]'
-                                  : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/25'
-                              }`}
-                            >
-                              {item}
-                            </button>
-                          );
-                        })}
-                      </div>
                     </div>
 
                     <button
@@ -309,7 +218,7 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
                 className="pointer-events-none absolute inset-0 h-full w-full opacity-70"
               />
               <span className="relative z-10 w-fit rounded-full border border-[#5eead4]/35 bg-black/60 px-3 py-1 font-mono text-[11px] font-semibold text-[#5eead4] backdrop-blur">
-                WEEKLY BATCHES · ZERO-LLM SHIELD
+                ISOLATED SANDBOX · HITL GATED
               </span>
 
               <AnimatePresence mode="wait">
@@ -321,10 +230,10 @@ export function SplitAuthModal({ open, onClose }: SplitAuthModalProps) {
                   className="relative z-10 space-y-2 rounded-2xl border border-white/10 bg-black/75 p-4 backdrop-blur-md"
                 >
                   <p className="text-sm font-medium leading-relaxed text-zinc-100">
-                    “{QUOTES[quoteIdx].quote}”
+                    “{WAITLIST_QUOTES[quoteIdx].quote}”
                   </p>
                   <div className="font-mono text-[11px] text-zinc-400">
-                    — {QUOTES[quoteIdx].author}
+                    — {WAITLIST_QUOTES[quoteIdx].author}
                   </div>
                 </motion.div>
               </AnimatePresence>

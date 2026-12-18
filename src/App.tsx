@@ -26,10 +26,10 @@ export default function App() {
 
       <main className="relative z-10">
         <HeroSection onJoinWaitlist={openWaitlist} />
-        <AgentCanvasSection onJoinWaitlist={openWaitlist} />
-        <CreamBentoStudios onJoinWaitlist={openWaitlist} />
+        <AgentCanvasSection />
+        <CreamBentoStudios />
         <SandboxRadarSection />
-        <HitlConsoleSection onJoinWaitlist={openWaitlist} />
+        <HitlConsoleSection />
         <NumbersMicroVisuals />
       </main>
 

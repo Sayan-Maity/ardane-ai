@@ -1,12 +1,5 @@
-import type { ReactNode } from 'react';
 import { motion, useMotionTemplate, useMotionValue } from 'framer-motion';
-
-interface SpotlightCardProps {
-  children: ReactNode;
-  className?: string;
-  spotlightColor?: string;
-  onClick?: () => void;
-}
+import type { SpotlightCardProps } from '../types';
 
 export function SpotlightCard({
   children,

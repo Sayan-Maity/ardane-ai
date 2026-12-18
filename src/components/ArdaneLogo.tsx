@@ -1,20 +1,6 @@
-import { useId, type SVGProps } from 'react';
-
-interface ArdaneLogoProps {
-  size?: 'sm' | 'md' | 'lg';
-  animate?: boolean;
-  className?: string;
-}
-
-interface ArdaneMarkProps extends SVGProps<SVGSVGElement> {
-  animate?: boolean;
-}
-
-const SIZE_CLASSES: Record<NonNullable<ArdaneLogoProps['size']>, string> = {
-  sm: 'h-7 w-7',
-  md: 'h-9 w-9',
-  lg: 'h-12 w-12',
-};
+import { useId } from 'react';
+import { ARDANE_LOGO_SIZE_CLASSES, ARDANE_WISP_BODY_PATH } from '../constants';
+import type { ArdaneLogoProps, ArdaneMarkProps } from '../types';
 
 /**
  * Floating Drift Wisp mark for Ardane.
@@ -44,7 +30,7 @@ export function ArdaneMark({
       </defs>
       <g className="ardane-wisp-bob">
         <path
-          d="M16.5 4.2C10.4 4.2 6.8 9 6.8 14.8C6.8 18.6 5.8 21.5 4.8 23.6C4.3 24.7 5.4 26.2 6.8 25.5C9 24.4 10.6 25.4 12.2 26.6C13.5 27.6 15.2 27.4 16.5 26.2C18.1 24.7 20 24.8 22 25.8C23.6 26.6 25.2 25.2 25.2 23.3C25.2 20.2 25.8 17.5 25.8 14.5C25.8 8.6 22.2 4.2 16.5 4.2Z"
+          d={ARDANE_WISP_BODY_PATH}
           fill="currentColor"
           mask={`url(#${maskId})`}
         />
@@ -58,7 +44,7 @@ export function ArdaneLogo({ size = 'sm', animate = false, className = '' }: Ard
   return (
     <ArdaneMark
       animate={animate}
-      className={`shrink-0 text-teal-300 ${SIZE_CLASSES[size]} ${className}`}
+      className={`shrink-0 text-teal-300 ${ARDANE_LOGO_SIZE_CLASSES[size]} ${className}`}
     />
   );
 }

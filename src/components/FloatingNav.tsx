@@ -1,19 +1,9 @@
 import { useState } from 'react';
 import { motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
+import { NAV_LINKS } from '../constants';
+import type { FloatingNavProps } from '../types';
 import { ArdaneLogo } from './ArdaneLogo';
-
-interface FloatingNavProps {
-  onJoinWaitlist: () => void;
-}
-
-const NAV_LINKS = [
-  { href: '#canvas', label: 'Agent Canvas' },
-  { href: '#guardrails', label: 'Guardrails' },
-  { href: '#sandbox', label: 'Sandbox' },
-  { href: '#hitl', label: 'HITL Gate' },
-  { href: '#numbers', label: 'Evals' },
-];
 
 export function FloatingNav({ onJoinWaitlist }: FloatingNavProps) {
   const { scrollY } = useScroll();

@@ -1,112 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
-
-interface TelemetryStep {
-  tag: string;
-  tone: string;
-  msg: string;
-  agent: 'SCOUT' | 'REPRO' | 'GUARD';
-  elapsed: string;
-  cost: string;
-  budgetPct: number;
-}
-
-const VERIFIED_STEPS: TelemetryStep[] = [
-  {
-    tag: 'BASE',
-    tone: 'text-[#5eead4]',
-    msg: 'Recorded 17 baseline test SHA-256 checksums',
-    agent: 'SCOUT',
-    elapsed: '00:06s',
-    cost: '$0.0002',
-    budgetPct: 8,
-  },
-  {
-    tag: 'REPRO',
-    tone: 'text-[#fbbf24]',
-    msg: 'Wrote totals.repro.test.ts → FAIL confirmed',
-    agent: 'REPRO',
-    elapsed: '00:14s',
-    cost: '$0.0009',
-    budgetPct: 20,
-  },
-  {
-    tag: 'PATCH',
-    tone: 'text-[#34d399]',
-    msg: 'Applied 9-line minimal fix in src/cart/totals.ts',
-    agent: 'REPRO',
-    elapsed: '00:23s',
-    cost: '$0.0016',
-    budgetPct: 32,
-  },
-  {
-    tag: 'VERIFY',
-    tone: 'text-[#34d399]',
-    msg: 'Vitest 18/18 PASS · 17/17 baseline hashes intact',
-    agent: 'GUARD',
-    elapsed: '00:32s',
-    cost: '$0.0020',
-    budgetPct: 39,
-  },
-  {
-    tag: 'SECRET',
-    tone: 'text-[#34d399]',
-    msg: 'Diff secret & manifest guard: 0 leaks detected',
-    agent: 'GUARD',
-    elapsed: '00:38s',
-    cost: '$0.0021',
-    budgetPct: 42,
-  },
-];
-
-const TAMPER_STEPS: TelemetryStep[] = [
-  {
-    tag: 'BASE',
-    tone: 'text-[#5eead4]',
-    msg: 'Recorded 17 baseline test SHA-256 checksums',
-    agent: 'SCOUT',
-    elapsed: '00:05s',
-    cost: '$0.0002',
-    budgetPct: 8,
-  },
-  {
-    tag: 'REPRO',
-    tone: 'text-[#fbbf24]',
-    msg: 'Wrote totals.repro.test.ts → reproduced TypeError',
-    agent: 'REPRO',
-    elapsed: '00:11s',
-    cost: '$0.0008',
-    budgetPct: 18,
-  },
-  {
-    tag: 'EDIT',
-    tone: 'text-rose-400',
-    msg: 'Agent modified existing src/cart/totals.test.ts',
-    agent: 'REPRO',
-    elapsed: '00:15s',
-    cost: '$0.0011',
-    budgetPct: 24,
-  },
-  {
-    tag: 'GUARD',
-    tone: 'text-[#fb7185] font-bold',
-    msg: '✕ Checksum mismatch! Anti-cheat abort triggered',
-    agent: 'GUARD',
-    elapsed: '00:17s',
-    cost: '$0.0011',
-    budgetPct: 24,
-  },
-  {
-    tag: 'GIT',
-    tone: 'text-zinc-400',
-    msg: 'Branch discarded cleanly · 0 remote commits pushed',
-    agent: 'GUARD',
-    elapsed: '00:19s',
-    cost: '$0.0011',
-    budgetPct: 24,
-  },
-];
+import { TAMPER_STEPS, VERIFIED_STEPS } from '../constants';
+import type { SandboxAgentName } from '../types';
 
 export function SandboxRadarSection() {
   const [tampered, setTampered] = useState(false);
@@ -139,7 +35,7 @@ export function SandboxRadarSection() {
   const activeAgent = currentStep.agent;
 
   const agents: Array<{
-    name: 'SCOUT' | 'REPRO' | 'GUARD';
+    name: SandboxAgentName;
     sub: string;
     color: string;
   }> = [

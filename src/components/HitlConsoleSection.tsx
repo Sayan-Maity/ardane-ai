@@ -1,20 +1,12 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, CheckCircle2, RotateCcw, ThumbsDown } from 'lucide-react';
+import { CheckCircle2, RotateCcw, ThumbsDown } from 'lucide-react';
+import { GUIDANCE_CHIPS, HITL_SPANS } from '../constants';
+import type { HitlDecision, HitlTabId } from '../types';
 
-interface HitlConsoleSectionProps {
-  onJoinWaitlist: () => void;
-}
-
-const GUIDANCE_CHIPS = [
-  'Use optional chaining, keep return type',
-  'Return null instead of throwing 401',
-  'Add edge-case test for empty header',
-];
-
-export function HitlConsoleSection({ onJoinWaitlist }: HitlConsoleSectionProps) {
-  const [activeTab, setActiveTab] = useState<'diff' | 'rca' | 'spans'>('diff');
-  const [decision, setDecision] = useState<'pending' | 'approved' | 'rejected'>('pending');
+export function HitlConsoleSection() {
+  const [activeTab, setActiveTab] = useState<HitlTabId>('diff');
+  const [decision, setDecision] = useState<HitlDecision>('pending');
   const [attempt, setAttempt] = useState(1);
   const [showGuidance, setShowGuidance] = useState(false);
   const [memoryLog, setMemoryLog] = useState<string[]>([
@@ -48,15 +40,6 @@ export function HitlConsoleSection({ onJoinWaitlist }: HitlConsoleSectionProps) 
             Every PR comes with proof—and your final click.
           </h2>
         </div>
-
-        <button
-          type="button"
-          onClick={onJoinWaitlist}
-          className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-xs font-semibold text-[#5eead4] hover:underline"
-        >
-          Request early access
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </button>
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -155,11 +138,7 @@ export function HitlConsoleSection({ onJoinWaitlist }: HitlConsoleSectionProps) 
 
               {activeTab === 'spans' && (
                 <div className="space-y-2 rounded-2xl border border-white/8 bg-white/[0.02] p-4 font-mono text-xs">
-                  {[
-                    { name: 'deterministicPreFilter', ms: '11ms', cost: '$0.0000', w: '14%', tone: 'bg-[#34d399]' },
-                    { name: 'investigatorAgent', ms: '3.2s', cost: '940 tok', w: '46%', tone: 'bg-[#38bdf8]' },
-                    { name: 'fixerReproAndVerify', ms: '5.8s', cost: '1,470 tok', w: '82%', tone: 'bg-[#5eead4]' },
-                  ].map((span) => (
+                  {HITL_SPANS.map((span) => (
                     <div key={span.name} className="space-y-1">
                       <div className="flex justify-between text-zinc-300">
                         <span>{span.name}</span>
@@ -283,15 +262,6 @@ export function HitlConsoleSection({ onJoinWaitlist }: HitlConsoleSectionProps) 
               ))}
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={onJoinWaitlist}
-            className="mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] py-2.5 text-xs font-semibold text-white transition hover:border-[#5eead4]/50"
-          >
-            Join Waitlist
-            <ArrowUpRight className="h-3.5 w-3.5 text-[#5eead4]" />
-          </button>
         </div>
       </div>
     </section>

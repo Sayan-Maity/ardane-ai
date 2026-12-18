@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { EVAL_PHASES } from '../constants';
+import { createFibonacciSpherePoints, createSeededHalftoneDots } from '../utils';
 import { SpotlightCard } from './SpotlightCard';
 
 /**
@@ -21,15 +23,7 @@ function HalftoneLaserSweepCanvas() {
     // Seed deterministic dot classification
     const cols = 22;
     const rows = 9;
-    const dots: Array<{ c: number; r: number; kind: 'drop' | 'confirm' | 'pii' }> = [];
-    for (let r = 0; r < rows; r += 1) {
-      for (let c = 0; c < cols; c += 1) {
-        const hash = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453;
-        const frac = hash - Math.floor(hash);
-        const kind = frac > 0.84 ? 'confirm' : frac > 0.68 ? 'pii' : 'drop';
-        dots.push({ c, r, kind });
-      }
-    }
+    const dots = createSeededHalftoneDots(cols, rows);
 
     const render = (t: number) => {
       const rect = canvas.getBoundingClientRect();
@@ -43,9 +37,9 @@ function HalftoneLaserSweepCanvas() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      // Continuous left-to-right sweep with smooth pause & reset fade
-      const cycle = (t * 0.00032) % 1.25;
-      const beamX = (Math.min(cycle, 1.05) - 0.05) * w;
+      // Seamless endless left-to-right sweep (no pause or hard reset)
+      const cycle = (t * 0.00022) % 1;
+      const beamX = cycle * w;
 
       const padX = 16;
       const padY = 16;
@@ -55,62 +49,82 @@ function HalftoneLaserSweepCanvas() {
       for (const d of dots) {
         const x = padX + d.c * stepX;
         const y = padY + d.r * stepY;
-        const dist = beamX - x;
-        const nearBeam = Math.abs(dist) < 22;
 
-        if (dist < 0) {
-          // Ahead of laser: faint raw telemetry dots
-          ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+        // Circular distance behind the laser: 0 right at beam, increasing up to w
+        const lag = (((beamX - x) % w) + w) % w;
+        const lagNorm = lag / w;
+        const nearBeam = lag < 22;
+
+        // Classified mark stays vivid right behind the beam, then smoothly fades back to neutral
+        const rawFade =
+          lagNorm < 0.08 ? 1 : Math.max(0, 1 - (lagNorm - 0.08) / 0.56);
+        const fade = rawFade * rawFade * (3 - 2 * rawFade);
+
+        // Underlying faint raw telemetry dot fades back in as the classified wake clears
+        const baseAlpha = 0.22 * (1 - fade * 0.9);
+        if (baseAlpha > 0.015) {
+          ctx.fillStyle = `rgba(148, 163, 184, ${baseAlpha.toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(x, y, 1.5, 0, Math.PI * 2);
           ctx.fill();
-        } else if (d.kind === 'confirm') {
-          // Verified real bug promoted
-          ctx.fillStyle = nearBeam ? '#5eead4' : '#34d399';
-          ctx.beginPath();
-          ctx.arc(x, y, nearBeam ? 3.2 : 2.3, 0, Math.PI * 2);
-          ctx.fill();
-          if (nearBeam) {
-            ctx.strokeStyle = 'rgba(94, 234, 212, 0.55)';
+        }
+
+        if (fade > 0.015) {
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          if (d.kind === 'confirm') {
+            ctx.fillStyle = nearBeam ? '#5eead4' : '#34d399';
+            ctx.beginPath();
+            ctx.arc(x, y, nearBeam ? 3.2 : 2.3, 0, Math.PI * 2);
+            ctx.fill();
+            if (nearBeam) {
+              ctx.strokeStyle = 'rgba(94, 234, 212, 0.55)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.arc(x, y, 6, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          } else if (d.kind === 'pii') {
+            ctx.fillStyle = nearBeam ? '#38bdf8' : 'rgba(56, 189, 248, 0.6)';
+            ctx.fillRect(x - 1.6, y - 1.6, 3.2, 3.2);
+          } else {
+            ctx.strokeStyle = nearBeam
+              ? 'rgba(251, 113, 133, 0.72)'
+              : 'rgba(148, 163, 184, 0.2)';
             ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.arc(x, y, 6, 0, Math.PI * 2);
+            ctx.moveTo(x - 1.6, y - 1.6);
+            ctx.lineTo(x + 1.6, y + 1.6);
+            ctx.moveTo(x + 1.6, y - 1.6);
+            ctx.lineTo(x - 1.6, y + 1.6);
             ctx.stroke();
           }
-        } else if (d.kind === 'pii') {
-          // Scrubbed PII node
-          ctx.fillStyle = nearBeam ? '#38bdf8' : 'rgba(56, 189, 248, 0.55)';
-          ctx.fillRect(x - 1.6, y - 1.6, 3.2, 3.2);
-        } else {
-          // Dropped noise: draws tiny crisp × or dim pixel
-          ctx.strokeStyle = nearBeam
-            ? 'rgba(251, 113, 133, 0.65)'
-            : 'rgba(148, 163, 184, 0.14)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(x - 1.6, y - 1.6);
-          ctx.lineTo(x + 1.6, y + 1.6);
-          ctx.moveTo(x + 1.6, y - 1.6);
-          ctx.lineTo(x - 1.6, y + 1.6);
-          ctx.stroke();
+
+          ctx.restore();
         }
       }
 
-      // Sweeping Laser Beam + Soft Trail
-      if (cycle < 1.08) {
-        const trail = ctx.createLinearGradient(beamX - 48, 0, beamX, 0);
+      // Sweeping Laser Beam + Seamless Wrapped Soft Trail
+      const trailLen = 56;
+      const drawTrail = (endX: number) => {
+        const trail = ctx.createLinearGradient(endX - trailLen, 0, endX, 0);
         trail.addColorStop(0, 'rgba(94, 234, 212, 0)');
         trail.addColorStop(1, 'rgba(94, 234, 212, 0.22)');
         ctx.fillStyle = trail;
-        ctx.fillRect(beamX - 48, 0, 48, h);
-
-        ctx.strokeStyle = '#5eead4';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(beamX, 4);
-        ctx.lineTo(beamX, h - 4);
-        ctx.stroke();
+        ctx.fillRect(endX - trailLen, 0, trailLen, h);
+      };
+      drawTrail(beamX);
+      if (beamX < trailLen) {
+        drawTrail(beamX + w);
       }
+
+      ctx.strokeStyle = '#5eead4';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(beamX, 4);
+      ctx.lineTo(beamX, h - 4);
+      ctx.stroke();
 
       rafId = requestAnimationFrame(render);
     };
@@ -124,11 +138,10 @@ function HalftoneLaserSweepCanvas() {
 
 /**
  * Card 2 Canvas: High-density tilted 3D Fibonacci-lattice wireframe globe
- * with orbital telemetry ring and cursor-responsive rotation speed.
+ * with orbital telemetry ring.
  */
 function WireframeGlobeCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const hoverRef = useRef(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -141,19 +154,7 @@ function WireframeGlobeCanvas() {
     let lastTime = performance.now();
 
     // Dense Fibonacci sphere distribution (780 fine points, cropped planetary arc)
-    const count = 780;
-    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-    const points = Array.from({ length: count }, (_, i) => {
-      const y = 1 - (i / (count - 1)) * 2;
-      const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
-      const theta = goldenAngle * i;
-      return {
-        x: Math.cos(theta) * radiusAtY,
-        y,
-        z: Math.sin(theta) * radiusAtY,
-        beacon: i % 53 === 0,
-      };
-    });
+    const points = createFibonacciSpherePoints(780);
 
     const tilt = 0.24;
     const cosTilt = Math.cos(tilt);
@@ -162,7 +163,7 @@ function WireframeGlobeCanvas() {
     const render = (now: number) => {
       const dt = Math.min(48, now - lastTime);
       lastTime = now;
-      angle += dt * (hoverRef.current ? 0.0012 : 0.00042);
+      angle += dt * 0.00042;
 
       const rect = canvas.getBoundingClientRect();
       const w = Math.max(220, Math.floor(rect.width));
@@ -253,28 +254,8 @@ function WireframeGlobeCanvas() {
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      onMouseEnter={() => {
-        hoverRef.current = true;
-      }}
-      onMouseLeave={() => {
-        hoverRef.current = false;
-      }}
-      className="h-full w-full cursor-pointer"
-    />
-  );
+  return <canvas ref={canvasRef} className="pointer-events-none h-full w-full" />;
 }
-
-const EVAL_PHASES = [
-  { code: 'INGEST', log: '> polling 25 unresolved sentry events' },
-  { code: 'SCRUB', log: '> masking PII & dropping 70% noise ($0)' },
-  { code: 'RCA', log: '> localizing root cause in src/cart/totals.ts' },
-  { code: 'REPRO', log: '> running failing vitest reproduction first' },
-  { code: 'VERIFY', log: '> checking 17/17 baseline sha256 checksums' },
-  { code: 'GATE', log: '> draft PR #142 verified · 10/10 evals pass' },
-];
 
 export function NumbersMicroVisuals() {
   const [phaseIdx, setPhaseIdx] = useState(0);
@@ -300,9 +281,9 @@ export function NumbersMicroVisuals() {
       <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
         {/* Card 1: Halftone Laser Sweep Noise Filter */}
         <SpotlightCard className="p-6" spotlightColor="rgba(52, 211, 153, 0.14)">
-          <div className="relative h-36 overflow-hidden rounded-2xl border border-white/8 bg-[#080a0f]">
+          <div className="pointer-events-none relative h-36 overflow-hidden rounded-2xl border border-white/8 bg-[#080a0f]">
             <HalftoneLaserSweepCanvas />
-            <div className="pointer-events-none absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between font-mono text-[10px]">
+            <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between font-mono text-[10px]">
               <span className="rounded bg-black/75 px-1.5 py-0.5 text-zinc-400">× noise dropped</span>
               <span className="rounded bg-[#34d399]/15 px-1.5 py-0.5 font-semibold text-[#34d399]">
                 ✓ bugs promoted
@@ -321,9 +302,9 @@ export function NumbersMicroVisuals() {
 
         {/* Card 2: Tilted Fibonacci 3D Globe */}
         <SpotlightCard className="p-6" spotlightColor="rgba(94, 234, 212, 0.14)">
-          <div className="relative h-36 overflow-hidden rounded-2xl border border-white/8 bg-[#080a0f]">
+          <div className="pointer-events-none relative h-36 overflow-hidden rounded-2xl border border-white/8 bg-[#080a0f]">
             <WireframeGlobeCanvas />
-            <span className="pointer-events-none absolute bottom-2 right-2.5 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[10px] text-[#5eead4]">
+            <span className="absolute bottom-2 right-2.5 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[10px] text-[#5eead4]">
               SHA-256 LOCKED
             </span>
           </div>
@@ -339,7 +320,7 @@ export function NumbersMicroVisuals() {
 
         {/* Card 3: Animated 6-Phase Golden Eval Pipeline */}
         <SpotlightCard className="p-6" spotlightColor="rgba(56, 189, 248, 0.16)">
-          <div className="flex h-36 flex-col justify-between rounded-2xl border border-white/8 bg-[#080a0f] p-3.5 font-mono text-[11px]">
+          <div className="pointer-events-none flex h-36 flex-col justify-between rounded-2xl border border-white/8 bg-[#080a0f] p-3.5 font-mono text-[11px]">
             <div className="flex items-center justify-between text-zinc-400">
               <span className="text-[10px]">GOLDEN EVAL BENCH</span>
               <span className="text-[10px] font-bold text-[#5eead4]">10 CASES · PASS@1</span>
@@ -350,20 +331,18 @@ export function NumbersMicroVisuals() {
                 const isActive = idx === phaseIdx;
                 const isDone = idx < phaseIdx;
                 return (
-                  <button
+                  <div
                     key={phase.code}
-                    type="button"
-                    onClick={() => setPhaseIdx(idx)}
-                    className={`relative cursor-pointer overflow-hidden rounded-md border px-2 py-1 text-center text-[10px] font-bold transition ${
+                    className={`relative overflow-hidden rounded-md border px-2 py-1 text-center text-[10px] font-bold transition ${
                       isActive
                         ? 'border-[#5eead4]/75 bg-[#5eead4]/15 text-[#5eead4] shadow-[0_0_12px_rgba(94,234,212,0.22)]'
                         : isDone
                           ? 'border-[#34d399]/35 bg-[#34d399]/8 text-[#34d399]'
-                          : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/25'
+                          : 'border-white/10 bg-white/[0.03] text-zinc-400'
                     }`}
                   >
                     {phase.code}
-                  </button>
+                  </div>
                 );
               })}
             </div>

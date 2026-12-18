@@ -6,13 +6,8 @@ import {
   useTransform,
 } from 'framer-motion';
 import { ArrowRight, Lock, Play, Sparkles, Terminal } from 'lucide-react';
-import { HERO_SCENARIOS, type HeroScenario } from '../data/mockScenarios';
-
-interface HeroSectionProps {
-  onJoinWaitlist: () => void;
-}
-
-const MORPH_WORDS = ['reload.', 'Twitter.', 'churn.'];
+import { HERO_MORPH_WORDS, HERO_SCENARIOS } from '../constants';
+import type { HeroScenario, HeroSectionProps } from '../types';
 
 export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -32,7 +27,7 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setWordIndex((prev) => (prev + 1) % MORPH_WORDS.length);
+      setWordIndex((prev) => (prev + 1) % HERO_MORPH_WORDS.length);
     }, 2600);
     return () => clearInterval(timer);
   }, []);
@@ -90,13 +85,28 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
-              className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-xs font-medium text-zinc-200 transition hover:border-[#5eead4]/50 no-underline"
+              className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-white/12 bg-[#0f131d]/80 px-3.5 py-1.5 text-xs backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:border-[#5eead4]/45 no-underline"
             >
-              <span className="rounded-full bg-[#5eead4] px-2 py-0.5 font-mono text-[10px] font-bold text-[#080a0f]">
-                NEW
+              {/* Subtle periodic light sheen */}
+              <motion.span
+                aria-hidden="true"
+                initial={{ x: '-30%' }}
+                animate={{ x: '115%' }}
+                transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 4.2, ease: 'easeInOut' }}
+                className="pointer-events-none absolute inset-0"
+              >
+                <span className="block h-full w-16 -skew-x-12 bg-gradient-to-r from-transparent via-white/12 to-transparent" />
+              </motion.span>
+              <span className="relative flex h-2 w-2 items-center justify-center">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#5eead4] opacity-60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#5eead4]" />
               </span>
-              <span>Reproduce-First Autonomous PR Agent</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#5eead4]" />
+              <span className="font-mono text-[11px] font-semibold tracking-wider text-[#5eead4]">
+                EARLY ACCESS
+              </span>
+              <span className="h-3 w-px bg-white/15" aria-hidden="true" />
+              <span className="font-medium text-zinc-200">Reproduce-First PR Agent</span>
+              <ArrowRight className="h-3.5 w-3.5 text-zinc-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#5eead4]" />
             </motion.a>
 
             <h1 className="font-[family-name:var(--font-display)] text-4xl font-extrabold tracking-[-0.04em] text-white sm:text-6xl leading-[1.03]">
@@ -105,14 +115,14 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
               <span className="inline-block min-w-[200px] font-mono font-bold tracking-[-0.03em] text-[#5eead4]">
                 <AnimatePresence mode="wait">
                   <motion.span
-                    key={MORPH_WORDS[wordIndex]}
+                    key={HERO_MORPH_WORDS[wordIndex]}
                     initial={{ opacity: 0, filter: 'blur(10px)', y: 8 }}
                     animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
                     exit={{ opacity: 0, filter: 'blur(10px)', y: -8 }}
                     transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                     className="inline-block"
                   >
-                    {MORPH_WORDS[wordIndex]}
+                    {HERO_MORPH_WORDS[wordIndex]}
                   </motion.span>
                 </AnimatePresence>
               </span>
@@ -164,20 +174,10 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
               </button>
               <a
                 href="#sandbox"
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-5 py-3 text-xs font-semibold text-white transition hover:border-[#5eead4]/45 hover:bg-white/[0.08] sm:text-sm no-underline"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/12 bg-[#0f131d] px-5 py-3 text-xs font-semibold text-white transition hover:border-[#5eead4]/45 hover:bg-[#161c2b] sm:text-sm no-underline"
               >
                 Explore Live Sandbox
               </a>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 font-mono text-[11px] text-zinc-400">
-              <span className="inline-flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-[#34d399]" />
-                AES-256-GCM vault
-              </span>
-              <span className="text-[#34d399]">{'{PII:SCRUBBED}'}</span>
-              <span className="text-[#5eead4]">{'{VITEST:FAIL→PASS}'}</span>
-              <span className="text-zinc-300">{'{CHECKSUM:LOCKED}'}</span>
             </div>
           </motion.div>
 

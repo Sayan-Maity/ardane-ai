@@ -1,79 +1,54 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowUpRight,
   Check,
   Cpu,
   GitPullRequest,
-  Pause,
-  Play,
   Radio,
   ShieldAlert,
 } from 'lucide-react';
-import { CANVAS_ROUTES, type CanvasNodeDetail, type CanvasRouteMode } from '../data/mockScenarios';
+import {
+  CANVAS_NODE_ORDER,
+  CANVAS_ROUTE_ORDER,
+  CANVAS_ROUTES,
+  CANVAS_STEP_DURATION_MS,
+} from '../constants';
+import type { CanvasNodeId, CanvasRouteId } from '../types';
 import { SpotlightCard } from './SpotlightCard';
 
-interface AgentCanvasSectionProps {
-  onJoinWaitlist: () => void;
-}
-
-const NODE_ORDER: CanvasNodeDetail['id'][] = ['ingest', 'shield', 'fixer', 'gate'];
-const ROUTE_ORDER: CanvasRouteMode['id'][] = ['pr', 'hitl', 'drop'];
-
-const NODE_ICONS: Record<CanvasNodeDetail['id'], typeof Radio> = {
+const NODE_ICONS: Record<CanvasNodeId, typeof Radio> = {
   ingest: Radio,
   shield: ShieldAlert,
   fixer: Cpu,
   gate: GitPullRequest,
 };
 
-const STEP_DURATION_MS = 4800;
-
-export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) {
-  const [routeId, setRouteId] = useState<CanvasRouteMode['id']>('pr');
-  const [selectedNodeId, setSelectedNodeId] = useState<CanvasNodeDetail['id']>('ingest');
-  const [autoLoop, setAutoLoop] = useState(true);
-  const [userPaused, setUserPaused] = useState(false);
+export function AgentCanvasSection() {
+  const [routeId, setRouteId] = useState<CanvasRouteId>('pr');
+  const [selectedNodeId, setSelectedNodeId] = useState<CanvasNodeId>('ingest');
 
   const route = CANVAS_ROUTES[routeId];
-  const activeIndex = NODE_ORDER.indexOf(selectedNodeId);
+  const activeIndex = CANVAS_NODE_ORDER.indexOf(selectedNodeId);
   const activeDetail = route.nodes[selectedNodeId];
-  const isLoopRunning = autoLoop && !userPaused;
 
   useEffect(() => {
-    if (!isLoopRunning) return;
-
     const timer = window.setTimeout(() => {
-      const lastIndex = routeId === 'drop' ? 1 : NODE_ORDER.length - 1;
+      const lastIndex = routeId === 'drop' ? 1 : CANVAS_NODE_ORDER.length - 1;
       if (activeIndex < lastIndex) {
-        setSelectedNodeId(NODE_ORDER[activeIndex + 1]);
+        setSelectedNodeId(CANVAS_NODE_ORDER[activeIndex + 1]);
       } else {
-        const nextRouteIdx = (ROUTE_ORDER.indexOf(routeId) + 1) % ROUTE_ORDER.length;
-        setRouteId(ROUTE_ORDER[nextRouteIdx]);
+        const nextRouteIdx = (CANVAS_ROUTE_ORDER.indexOf(routeId) + 1) % CANVAS_ROUTE_ORDER.length;
+        setRouteId(CANVAS_ROUTE_ORDER[nextRouteIdx]);
         setSelectedNodeId('ingest');
       }
-    }, STEP_DURATION_MS);
+    }, CANVAS_STEP_DURATION_MS);
 
     return () => window.clearTimeout(timer);
-  }, [activeIndex, isLoopRunning, routeId]);
+  }, [activeIndex, routeId]);
 
-  const handleSelectRoute = (id: CanvasRouteMode['id']) => {
+  const handleSelectRoute = (id: CanvasRouteId) => {
     setRouteId(id);
     setSelectedNodeId('ingest');
-  };
-
-  const handleSelectNode = (id: CanvasNodeDetail['id']) => {
-    setSelectedNodeId(id);
-    setUserPaused(true);
-  };
-
-  const toggleAutoLoop = () => {
-    if (isLoopRunning) {
-      setUserPaused(true);
-    } else {
-      setUserPaused(false);
-      setAutoLoop(true);
-    }
   };
 
   return (
@@ -87,14 +62,14 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
             Every alert rides a wired, auditable graph.
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-[#b6c4d8]">
-            Watch the live workflow cycle autonomously across all three triage paths—or click any
-            node to pause and inspect its payload.
+            Watch the live workflow cycle autonomously across all three triage paths—or switch
+            scenarios above to jump straight to a route.
           </p>
         </div>
 
-        {/* Route Switcher Pills + Auto-Loop Control */}
+        {/* Route Switcher Pills */}
         <div className="flex flex-wrap items-center gap-2">
-          {ROUTE_ORDER.map((id) => {
+          {CANVAS_ROUTE_ORDER.map((id) => {
             const item = CANVAS_ROUTES[id];
             const active = id === routeId;
             return (
@@ -112,37 +87,14 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
               </button>
             );
           })}
-
-          <button
-            type="button"
-            onClick={toggleAutoLoop}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] font-semibold transition ${
-              isLoopRunning
-                ? 'border-[#34d399]/40 bg-[#34d399]/10 text-[#34d399]'
-                : 'border-[#232d42] bg-[#111622] text-[#b6c4d8] hover:border-teal-400/40'
-            }`}
-          >
-            {isLoopRunning ? (
-              <>
-                <span className="h-1.5 w-1.5 rounded-full bg-[#34d399] animate-pulse" />
-                <span>LIVE LOOP</span>
-                <Pause className="h-3 w-3 opacity-80" />
-              </>
-            ) : (
-              <>
-                <Play className="h-3 w-3 fill-current text-[#5eead4]" />
-                <span>RESUME LOOP</span>
-              </>
-            )}
-          </button>
         </div>
       </div>
 
       {/* Wired Canvas Stage */}
       <div className="relative mt-8 overflow-hidden rounded-3xl border border-[#232d42] bg-[#080b10] p-5 sm:p-8 dot-matrix">
-        {/* 4 Interactive Nodes with Node-to-Node Inline Connectors */}
-        <div className="relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_28px_1fr_28px_1fr_28px_1fr] lg:gap-0 lg:items-stretch">
-          {NODE_ORDER.map((id, idx) => {
+        {/* 4 Watch-Only Workflow Nodes with Inline Connectors */}
+        <div className="pointer-events-none relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_28px_1fr_28px_1fr_28px_1fr] lg:gap-0 lg:items-stretch">
+          {CANVAS_NODE_ORDER.map((id, idx) => {
             const node = route.nodes[id];
             const Icon = NODE_ICONS[id];
             const isSelected = selectedNodeId === id;
@@ -151,18 +103,13 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
             const isHitlPause = id === 'gate' && routeId === 'hitl' && isSelected;
 
             const wireActive = !isSkipped && idx < activeIndex;
-            const wireInFlight =
-              !(routeId === 'drop' && idx >= 1) && idx === activeIndex && isLoopRunning;
+            const wireInFlight = !(routeId === 'drop' && idx >= 1) && idx === activeIndex;
 
             return (
               <div key={id} className="contents">
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -3 }}
-                  whileTap={{ scale: 0.985 }}
+                <motion.div
                   animate={{ opacity: isSkipped ? 0.42 : 1 }}
-                  onClick={() => handleSelectNode(id)}
-                  className="relative text-left cursor-pointer"
+                  className="relative text-left"
                 >
                   <SpotlightCard
                     spotlightColor={
@@ -177,7 +124,7 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
                           : 'border-teal-300/75 bg-[#182032] shadow-[0_0_28px_rgba(94,234,212,0.14)]'
                         : isDone
                           ? 'border-[#34d399]/35 bg-[#111622]'
-                          : 'hover:border-teal-400/35'
+                          : ''
                     }`}
                   >
                     <div className="flex items-center justify-between font-mono text-[11px]">
@@ -199,7 +146,7 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
                         <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#34d399]/15 text-[#34d399]">
                           <Check className="h-2.5 w-2.5" />
                         </span>
-                      ) : isSelected && isLoopRunning ? (
+                      ) : isSelected ? (
                         <span
                           className={`h-2 w-2 rounded-full animate-ping ${
                             isHitlPause ? 'bg-[#fbbf24]' : 'bg-[#5eead4]'
@@ -231,24 +178,24 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
                     {/* Step Progress Bar inside the currently executing node (fixed slot prevents CLS) */}
                     <div
                       className={`mt-3 h-0.5 w-full overflow-hidden rounded-full bg-white/10 transition-opacity duration-200 ${
-                        isSelected && isLoopRunning ? 'opacity-100' : 'opacity-0'
+                        isSelected ? 'opacity-100' : 'opacity-0'
                       }`}
                     >
-                      {isSelected && isLoopRunning && (
+                      {isSelected && (
                         <motion.div
                           key={`progress-${routeId}-${id}`}
                           initial={{ width: '0%' }}
                           animate={{ width: '100%' }}
-                          transition={{ duration: STEP_DURATION_MS / 1000, ease: 'linear' }}
+                          transition={{ duration: CANVAS_STEP_DURATION_MS / 1000, ease: 'linear' }}
                           className={`h-full ${isHitlPause ? 'bg-[#fbbf24]' : 'bg-[#5eead4]'}`}
                         />
                       )}
                     </div>
                   </SpotlightCard>
-                </motion.button>
+                </motion.div>
 
                 {/* Inline Node-to-Node Signal Wire (desktop) */}
-                {idx < NODE_ORDER.length - 1 && (
+                {idx < CANVAS_NODE_ORDER.length - 1 && (
                   <div
                     aria-hidden="true"
                     className="relative hidden items-center justify-center lg:flex"
@@ -306,14 +253,6 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
               </span>
               <span className="truncate text-[#b6c4d8]">{route.summary}</span>
             </div>
-            <button
-              type="button"
-              onClick={onJoinWaitlist}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1 font-mono text-xs font-semibold text-[#34d399] hover:underline"
-            >
-              Join waitlist for early access
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
           </div>
           <div className="mt-3 h-[126px] overflow-auto">
             <AnimatePresence mode="wait">
