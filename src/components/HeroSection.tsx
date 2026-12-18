@@ -63,7 +63,7 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
     <section
       id="top"
       ref={sectionRef}
-      className="relative overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-28"
+      className="relative overflow-x-clip pt-28 pb-20 sm:pt-36 sm:pb-28"
     >
       {/* Ambient Radial Glows */}
       <div
@@ -73,12 +73,6 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute right-[12%] top-32 h-[260px] w-[360px] rounded-full bg-[#d9ff3f]/8 blur-[120px]"
-      />
-
-      {/* Top/Bottom Soft Fade into Dark Sky */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#06070a] to-transparent"
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
