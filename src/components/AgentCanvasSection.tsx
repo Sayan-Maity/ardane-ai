@@ -1,12 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Cpu, GitPullRequest, Radio, ShieldAlert } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Check,
+  Cpu,
+  GitPullRequest,
+  Pause,
+  Play,
+  Radio,
+  ShieldAlert,
+} from 'lucide-react';
 import { CANVAS_ROUTES, type CanvasNodeDetail, type CanvasRouteMode } from '../data/mockScenarios';
 import { SpotlightCard } from './SpotlightCard';
 
 interface AgentCanvasSectionProps {
   onJoinWaitlist: () => void;
 }
+
+const NODE_ORDER: CanvasNodeDetail['id'][] = ['ingest', 'shield', 'fixer', 'gate'];
+const ROUTE_ORDER: CanvasRouteMode['id'][] = ['pr', 'hitl', 'drop'];
 
 const NODE_ICONS: Record<CanvasNodeDetail['id'], typeof Radio> = {
   ingest: Radio,
@@ -15,13 +27,54 @@ const NODE_ICONS: Record<CanvasNodeDetail['id'], typeof Radio> = {
   gate: GitPullRequest,
 };
 
+const STEP_DURATION_MS = 2400;
+
 export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) {
   const [routeId, setRouteId] = useState<CanvasRouteMode['id']>('pr');
-  const [selectedNodeId, setSelectedNodeId] = useState<CanvasNodeDetail['id']>('fixer');
+  const [selectedNodeId, setSelectedNodeId] = useState<CanvasNodeDetail['id']>('ingest');
+  const [autoLoop, setAutoLoop] = useState(true);
+  const [userPaused, setUserPaused] = useState(false);
 
   const route = CANVAS_ROUTES[routeId];
-  const nodeOrder: CanvasNodeDetail['id'][] = ['ingest', 'shield', 'fixer', 'gate'];
+  const activeIndex = NODE_ORDER.indexOf(selectedNodeId);
   const activeDetail = route.nodes[selectedNodeId];
+  const isLoopRunning = autoLoop && !userPaused;
+
+  useEffect(() => {
+    if (!isLoopRunning) return;
+
+    const timer = window.setTimeout(() => {
+      const lastIndex = routeId === 'drop' ? 1 : NODE_ORDER.length - 1;
+      if (activeIndex < lastIndex) {
+        setSelectedNodeId(NODE_ORDER[activeIndex + 1]);
+      } else {
+        const nextRouteIdx = (ROUTE_ORDER.indexOf(routeId) + 1) % ROUTE_ORDER.length;
+        setRouteId(ROUTE_ORDER[nextRouteIdx]);
+        setSelectedNodeId('ingest');
+      }
+    }, STEP_DURATION_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, isLoopRunning, routeId]);
+
+  const handleSelectRoute = (id: CanvasRouteMode['id']) => {
+    setRouteId(id);
+    setSelectedNodeId('ingest');
+  };
+
+  const handleSelectNode = (id: CanvasNodeDetail['id']) => {
+    setSelectedNodeId(id);
+    setUserPaused(true);
+  };
+
+  const toggleAutoLoop = () => {
+    if (isLoopRunning) {
+      setUserPaused(true);
+    } else {
+      setUserPaused(false);
+      setAutoLoop(true);
+    }
+  };
 
   return (
     <section id="canvas" className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
@@ -34,21 +87,21 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
             Every alert rides a wired, auditable graph.
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-[#b6c4d8]">
-            Switch production scenarios or click any node to inspect the exact scrubbed JSON,
-            verification proof, and risk-gate decision.
+            Watch the live workflow cycle autonomously across all three triage paths—or click any
+            node to pause and inspect its payload.
           </p>
         </div>
 
-        {/* Route Switcher Pills */}
-        <div className="flex flex-wrap gap-2">
-          {(Object.keys(CANVAS_ROUTES) as CanvasRouteMode['id'][]).map((id) => {
+        {/* Route Switcher Pills + Auto-Loop Control */}
+        <div className="flex flex-wrap items-center gap-2">
+          {ROUTE_ORDER.map((id) => {
             const item = CANVAS_ROUTES[id];
             const active = id === routeId;
             return (
               <button
                 key={id}
                 type="button"
-                onClick={() => setRouteId(id)}
+                onClick={() => handleSelectRoute(id)}
                 className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                   active
                     ? 'border-teal-300/70 bg-[#5eead4] text-[#080b10]'
@@ -59,112 +112,183 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
               </button>
             );
           })}
+
+          <button
+            type="button"
+            onClick={toggleAutoLoop}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] font-semibold transition ${
+              isLoopRunning
+                ? 'border-[#34d399]/40 bg-[#34d399]/10 text-[#34d399]'
+                : 'border-[#232d42] bg-[#111622] text-[#b6c4d8] hover:border-teal-400/40'
+            }`}
+          >
+            {isLoopRunning ? (
+              <>
+                <span className="h-1.5 w-1.5 rounded-full bg-[#34d399] animate-pulse" />
+                <span>LIVE LOOP</span>
+                <Pause className="h-3 w-3 opacity-80" />
+              </>
+            ) : (
+              <>
+                <Play className="h-3 w-3 fill-current text-[#5eead4]" />
+                <span>RESUME LOOP</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
 
       {/* Wired Canvas Stage */}
       <div className="relative mt-8 overflow-hidden rounded-3xl border border-[#232d42] bg-[#080b10] p-5 sm:p-8 dot-matrix">
-        {/* Animated SVG Bezier Wires with Traveling Light Orbs (desktop) */}
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
-          viewBox="0 0 1120 260"
-          preserveAspectRatio="none"
-        >
-          <defs>
-            <linearGradient id="wireGrad1" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#38bdf8" />
-              <stop offset="100%" stopColor="#34d399" />
-            </linearGradient>
-            <linearGradient id="wireGrad2" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#34d399" />
-              <stop offset="100%" stopColor="#5eead4" />
-            </linearGradient>
-          </defs>
-
-          <path
-            id="bezier-1"
-            d="M 248 128 C 282 128, 286 128, 316 128"
-            fill="none"
-            stroke="url(#wireGrad1)"
-            strokeWidth="2.5"
-            className="animate-wire"
-          />
-          <circle r="4" fill="#34d399">
-            <animateMotion dur="1.6s" repeatCount="indefinite" path="M 248 128 C 282 128, 286 128, 316 128" />
-          </circle>
-
-          <path
-            id="bezier-2"
-            d="M 526 128 C 562 128, 566 128, 594 128"
-            fill="none"
-            stroke="url(#wireGrad2)"
-            strokeWidth="2.5"
-            strokeOpacity={routeId === 'drop' ? 0.25 : 0.9}
-            className="animate-wire"
-          />
-          {routeId !== 'drop' && (
-            <circle r="4" fill="#5eead4">
-              <animateMotion dur="1.6s" begin="0.4s" repeatCount="indefinite" path="M 526 128 C 562 128, 566 128, 594 128" />
-            </circle>
-          )}
-
-          <path
-            id="bezier-3"
-            d="M 804 128 C 840 128, 844 128, 872 128"
-            fill="none"
-            stroke={routeId === 'hitl' ? '#fbbf24' : '#34d399'}
-            strokeWidth="2.5"
-            strokeOpacity={routeId === 'drop' ? 0.25 : 0.9}
-            className="animate-wire"
-          />
-          {routeId !== 'drop' && (
-            <circle r="4" fill={routeId === 'hitl' ? '#fbbf24' : '#34d399'}>
-              <animateMotion dur="1.6s" begin="0.8s" repeatCount="indefinite" path="M 804 128 C 840 128, 844 128, 872 128" />
-            </circle>
-          )}
-        </svg>
-
-        {/* 4 Interactive Nodes */}
-        <div className="relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {nodeOrder.map((id) => {
+        {/* 4 Interactive Nodes with Node-to-Node Inline Connectors */}
+        <div className="relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_28px_1fr_28px_1fr_28px_1fr] lg:gap-0 lg:items-stretch">
+          {NODE_ORDER.map((id, idx) => {
             const node = route.nodes[id];
             const Icon = NODE_ICONS[id];
             const isSelected = selectedNodeId === id;
-            const isDimmed = routeId === 'drop' && (id === 'fixer' || id === 'gate');
+            const isDone = idx < activeIndex;
+            const isSkipped = routeId === 'drop' && (id === 'fixer' || id === 'gate');
+            const isHitlPause = id === 'gate' && routeId === 'hitl' && isSelected;
+
+            const wireActive = !isSkipped && idx < activeIndex;
+            const wireInFlight =
+              !(routeId === 'drop' && idx >= 1) && idx === activeIndex && isLoopRunning;
 
             return (
-              <motion.button
-                key={id}
-                type="button"
-                whileHover={{ y: -4 }}
-                whileTap={{ scale: 0.985 }}
-                animate={{ opacity: isDimmed ? 0.45 : 1 }}
-                onClick={() => setSelectedNodeId(id)}
-                className="text-left cursor-pointer"
-              >
-                <SpotlightCard
-                  spotlightColor={
-                    id === 'gate' && routeId === 'hitl'
-                      ? 'rgba(251, 191, 36, 0.16)'
-                      : 'rgba(94, 234, 212, 0.14)'
-                  }
-                  className={`h-full p-4 transition-colors ${
-                    isSelected ? 'border-teal-300/70 bg-[#182032]' : 'hover:border-teal-400/35'
-                  }`}
+              <div key={id} className="contents">
+                <motion.button
+                  type="button"
+                  whileHover={{ y: -3 }}
+                  whileTap={{ scale: 0.985 }}
+                  animate={{ opacity: isSkipped ? 0.42 : 1 }}
+                  onClick={() => handleSelectNode(id)}
+                  className="relative text-left cursor-pointer"
                 >
-                  <div className="flex items-center justify-between font-mono text-[11px]">
-                    <span className="font-semibold text-[#5eead4]">{node.step}</span>
-                    <Icon className="h-3.5 w-3.5 text-[#8ea0b8]" />
+                  <SpotlightCard
+                    spotlightColor={
+                      id === 'gate' && routeId === 'hitl'
+                        ? 'rgba(251, 191, 36, 0.16)'
+                        : 'rgba(94, 234, 212, 0.14)'
+                    }
+                    className={`relative h-full p-4 transition-all duration-300 ${
+                      isSelected
+                        ? isHitlPause
+                          ? 'border-amber-400/70 bg-[#182032] shadow-[0_0_28px_rgba(251,191,36,0.14)]'
+                          : 'border-teal-300/75 bg-[#182032] shadow-[0_0_28px_rgba(94,234,212,0.14)]'
+                        : isDone
+                          ? 'border-[#34d399]/35 bg-[#111622]'
+                          : 'hover:border-teal-400/35'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between font-mono text-[11px]">
+                      <span
+                        className={`font-semibold ${
+                          isHitlPause
+                            ? 'text-[#fbbf24]'
+                            : isSelected
+                              ? 'text-[#5eead4]'
+                              : isDone
+                                ? 'text-[#34d399]'
+                                : 'text-[#8ea0b8]'
+                        }`}
+                      >
+                        {node.step}
+                      </span>
+
+                      {isDone ? (
+                        <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#34d399]/15 text-[#34d399]">
+                          <Check className="h-2.5 w-2.5" />
+                        </span>
+                      ) : isSelected && isLoopRunning ? (
+                        <span
+                          className={`h-2 w-2 rounded-full animate-ping ${
+                            isHitlPause ? 'bg-[#fbbf24]' : 'bg-[#5eead4]'
+                          }`}
+                        />
+                      ) : (
+                        <Icon className="h-3.5 w-3.5 text-[#8ea0b8]" />
+                      )}
+                    </div>
+
+                    <h3 className="mt-2.5 text-sm font-semibold text-[#f3f6fb]">{node.title}</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#b6c4d8]">{node.subtitle}</p>
+
+                    <div className="mt-4 flex items-center justify-between rounded-xl border border-[#232d42] bg-[#080b10]/80 px-2.5 py-1.5 font-mono text-[11px]">
+                      <span
+                        className={
+                          isHitlPause
+                            ? 'text-[#fbbf24]'
+                            : isSkipped
+                              ? 'text-[#8ea0b8]'
+                              : 'text-[#34d399]'
+                        }
+                      >
+                        {node.status}
+                      </span>
+                      <span className="text-[#8ea0b8]">{node.metric}</span>
+                    </div>
+
+                    {/* Step Progress Bar inside the currently executing node */}
+                    {isSelected && isLoopRunning && (
+                      <div className="mt-3 h-0.5 w-full overflow-hidden rounded-full bg-white/10">
+                        <motion.div
+                          key={`progress-${routeId}-${id}`}
+                          initial={{ width: '0%' }}
+                          animate={{ width: '100%' }}
+                          transition={{ duration: STEP_DURATION_MS / 1000, ease: 'linear' }}
+                          className={`h-full ${isHitlPause ? 'bg-[#fbbf24]' : 'bg-[#5eead4]'}`}
+                        />
+                      </div>
+                    )}
+                  </SpotlightCard>
+                </motion.button>
+
+                {/* Inline Node-to-Node Signal Wire (desktop) */}
+                {idx < NODE_ORDER.length - 1 && (
+                  <div
+                    aria-hidden="true"
+                    className="relative hidden items-center justify-center lg:flex"
+                  >
+                    <div className="relative h-[2px] w-full bg-[#232d42]">
+                      {/* Illuminated flow trace */}
+                      <motion.div
+                        animate={{
+                          scaleX: wireActive ? 1 : wireInFlight ? 1 : 0,
+                          opacity: routeId === 'drop' && idx >= 1 ? 0.15 : 1,
+                        }}
+                        transition={{ duration: 0.45, ease: 'easeOut' }}
+                        style={{ originX: 0 }}
+                        className={`h-full w-full ${
+                          routeId === 'hitl' && idx === 2
+                            ? 'bg-gradient-to-r from-[#34d399] to-[#fbbf24]'
+                            : 'bg-gradient-to-r from-[#38bdf8] via-[#34d399] to-[#5eead4]'
+                        }`}
+                      />
+
+                      {/* Traveling glowing packet orb */}
+                      {!(routeId === 'drop' && idx >= 1) && (
+                        <motion.span
+                          animate={{
+                            left: ['0%', '100%'],
+                            opacity: [0, 1, 1, 0],
+                          }}
+                          transition={{
+                            duration: 1.35,
+                            repeat: Infinity,
+                            delay: idx * 0.28,
+                            ease: 'easeInOut',
+                          }}
+                          className={`absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
+                            routeId === 'hitl' && idx === 2
+                              ? 'bg-[#fbbf24] shadow-[0_0_10px_#fbbf24]'
+                              : 'bg-[#5eead4] shadow-[0_0_10px_#5eead4]'
+                          }`}
+                        />
+                      )}
+                    </div>
                   </div>
-                  <h3 className="mt-2.5 text-sm font-semibold text-[#f3f6fb]">{node.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#b6c4d8]">{node.subtitle}</p>
-                  <div className="mt-4 flex items-center justify-between rounded-xl border border-[#232d42] bg-[#080b10]/80 px-2.5 py-1.5 font-mono text-[11px]">
-                    <span className="text-[#34d399]">{node.status}</span>
-                    <span className="text-[#8ea0b8]">{node.metric}</span>
-                  </div>
-                </SpotlightCard>
-              </motion.button>
+                )}
+              </div>
             );
           })}
         </div>
@@ -204,4 +328,3 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
     </section>
   );
 }
-
