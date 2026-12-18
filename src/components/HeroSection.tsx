@@ -7,7 +7,6 @@ import {
 } from 'framer-motion';
 import { ArrowRight, Lock, Play, Sparkles, Terminal } from 'lucide-react';
 import { HERO_SCENARIOS, type HeroScenario } from '../data/mockScenarios';
-import { HeroPerspectiveTunnel } from './HeroPerspectiveTunnel';
 
 interface HeroSectionProps {
   onOpenAuth: (mode: 'signin' | 'signup', intent?: 'sample' | 'repo') => void;
@@ -20,7 +19,6 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
   const [wordIndex, setWordIndex] = useState(0);
   const [activeId, setActiveId] = useState<HeroScenario['id']>('checkout');
   const [customRepo, setCustomRepo] = useState('');
-  const [inputFocused, setInputFocused] = useState(false);
   const [visibleLines, setVisibleLines] = useState<number>(6);
   const [runNonce, setRunNonce] = useState(0);
 
@@ -67,8 +65,15 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
       ref={sectionRef}
       className="relative overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-28"
     >
-      {/* Caldrane-style Pointer-Lit 3D Perspective Wireframe Corridor */}
-      <HeroPerspectiveTunnel dimCenter={inputFocused} />
+      {/* Ambient Radial Glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-16 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-[#2b63ff]/14 blur-[140px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[12%] top-32 h-[260px] w-[360px] rounded-full bg-[#d9ff3f]/8 blur-[120px]"
+      />
 
       {/* Top/Bottom Soft Fade into Dark Sky */}
       <div
@@ -126,11 +131,9 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
               your sign-off before opening a GitHub PR.
             </p>
 
-            {/* Caldrane-style Inline Probe Bar (dims center tunnel spotlight on hover/focus) */}
+            {/* Inline Probe Bar */}
             <form
               onSubmit={handleProbeSubmit}
-              onMouseEnter={() => setInputFocused(true)}
-              onMouseLeave={() => setInputFocused(false)}
               className="flex flex-col gap-2 rounded-2xl border border-white/12 bg-[#0c0e13]/95 p-2 shadow-2xl sm:flex-row sm:items-center"
             >
               <div className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5">
@@ -140,8 +143,6 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
                   name="repo"
                   type="text"
                   value={customRepo}
-                  onFocus={() => setInputFocused(true)}
-                  onBlur={() => setInputFocused(false)}
                   onChange={(e) => setCustomRepo(e.target.value)}
                   placeholder="owner/repo (or pick a live crash →)"
                   aria-label="Repository slug to simulate"
