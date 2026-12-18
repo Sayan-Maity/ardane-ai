@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
 
 interface TelemetryStep {
@@ -263,20 +263,20 @@ export function SandboxRadarSection() {
                         transition={{ duration: 0.25 }}
                         className="relative flex items-center justify-between rounded-xl border bg-[#0f131d] px-3.5 py-2.5"
                       >
-                        <div>
+                      <div>
                           <div className="flex items-center gap-2 font-mono text-xs font-bold text-white">
                             <span>{agent.name}</span>
-                            {isActive && (
-                              <span
-                                className="rounded px-1.5 py-0.5 text-[9px] font-semibold"
-                                style={{
-                                  backgroundColor: `${agent.color}22`,
-                                  color: agent.color,
-                                }}
-                              >
-                                ACTIVE
-                              </span>
-                            )}
+                            <span
+                              className={`rounded px-1.5 py-0.5 text-[9px] font-semibold transition-opacity duration-200 ${
+                                isActive ? 'opacity-100' : 'opacity-0'
+                              }`}
+                              style={{
+                                backgroundColor: `${agent.color}22`,
+                                color: agent.color,
+                              }}
+                            >
+                              ACTIVE
+                            </span>
                           </div>
                           <div className="font-mono text-[11px] text-zinc-400">{agent.sub}</div>
                         </div>
@@ -447,33 +447,34 @@ export function SandboxRadarSection() {
                 </div>
               </div>
 
-              <div className="min-h-[228px] space-y-2 font-mono text-xs">
-                <AnimatePresence initial={false}>
-                  {steps.slice(0, visibleCount).map((row, idx) => {
-                    const isNewest = idx === visibleCount - 1 && !isCycleDone;
-                    return (
-                      <motion.div
-                        key={`${runCycle}-${tampered}-${row.tag}`}
-                        initial={{ opacity: 0, x: 14, height: 0 }}
-                        animate={{ opacity: 1, x: 0, height: 'auto' }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.28, ease: 'easeOut' }}
-                        className={`flex items-start gap-2.5 rounded-xl border px-3 py-2 transition-colors ${
-                          isNewest
-                            ? tampered
-                              ? 'border-[#fb7185]/45 bg-[#fb7185]/[0.06]'
-                              : 'border-[#5eead4]/40 bg-[#5eead4]/[0.05]'
-                            : 'border-white/6 bg-white/[0.02]'
-                        }`}
-                      >
-                        <span className="shrink-0 rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-bold text-zinc-400">
-                          {row.tag}
-                        </span>
-                        <span className={row.tone}>{row.msg}</span>
-                      </motion.div>
-                    );
-                  })}
-                </AnimatePresence>
+              <div className="space-y-2 font-mono text-xs">
+                {steps.map((row, idx) => {
+                  const isArrived = idx < visibleCount;
+                  const isNewest = idx === visibleCount - 1 && !isCycleDone;
+                  return (
+                    <motion.div
+                      key={`${tampered}-${row.tag}`}
+                      initial={false}
+                      animate={{
+                        opacity: isArrived ? 1 : 0.18,
+                        x: isArrived ? 0 : 8,
+                      }}
+                      transition={{ duration: 0.28, ease: 'easeOut' }}
+                      className={`flex items-start gap-2.5 rounded-xl border px-3 py-2 transition-colors ${
+                        isNewest
+                          ? tampered
+                            ? 'border-[#fb7185]/45 bg-[#fb7185]/[0.06]'
+                            : 'border-[#5eead4]/40 bg-[#5eead4]/[0.05]'
+                          : 'border-white/6 bg-white/[0.02]'
+                      }`}
+                    >
+                      <span className="shrink-0 rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-bold text-zinc-400">
+                        {row.tag}
+                      </span>
+                      <span className={isArrived ? row.tone : 'text-zinc-500'}>{row.msg}</span>
+                    </motion.div>
+                  );
+                })}
               </div>
             </div>
 

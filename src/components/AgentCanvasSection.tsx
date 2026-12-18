@@ -228,9 +228,13 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
                       <span className="text-[#8ea0b8]">{node.metric}</span>
                     </div>
 
-                    {/* Step Progress Bar inside the currently executing node */}
-                    {isSelected && isLoopRunning && (
-                      <div className="mt-3 h-0.5 w-full overflow-hidden rounded-full bg-white/10">
+                    {/* Step Progress Bar inside the currently executing node (fixed slot prevents CLS) */}
+                    <div
+                      className={`mt-3 h-0.5 w-full overflow-hidden rounded-full bg-white/10 transition-opacity duration-200 ${
+                        isSelected && isLoopRunning ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    >
+                      {isSelected && isLoopRunning && (
                         <motion.div
                           key={`progress-${routeId}-${id}`}
                           initial={{ width: '0%' }}
@@ -238,8 +242,8 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
                           transition={{ duration: STEP_DURATION_MS / 1000, ease: 'linear' }}
                           className={`h-full ${isHitlPause ? 'bg-[#fbbf24]' : 'bg-[#5eead4]'}`}
                         />
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </SpotlightCard>
                 </motion.button>
 
@@ -293,37 +297,39 @@ export function AgentCanvasSection({ onJoinWaitlist }: AgentCanvasSectionProps) 
           })}
         </div>
 
-        {/* Live Node Inspector Drawer */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`${routeId}-${selectedNodeId}`}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22 }}
-            className="relative z-10 mt-6 rounded-2xl border border-[#232d42] bg-[#111622]/90 p-4 backdrop-blur-md"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#232d42]">
-              <div className="flex items-center gap-2 font-mono text-xs">
-                <span className="rounded bg-[#5eead4]/15 px-2 py-0.5 font-bold text-[#5eead4]">
-                  {activeDetail.step}
-                </span>
-                <span className="text-[#b6c4d8]">{route.summary}</span>
-              </div>
-              <button
-                type="button"
-                onClick={onJoinWaitlist}
-                className="inline-flex cursor-pointer items-center gap-1 font-mono text-xs font-semibold text-[#34d399] hover:underline"
-              >
-                Join waitlist for early access
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </button>
+        {/* Live Node Inspector Drawer (fixed height prevents CLS across node/route switches) */}
+        <div className="relative z-10 mt-6 rounded-2xl border border-[#232d42] bg-[#111622]/90 p-4 backdrop-blur-md">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#232d42] pb-2.5">
+            <div className="flex min-w-0 items-center gap-2 font-mono text-xs">
+              <span className="shrink-0 rounded bg-[#5eead4]/15 px-2 py-0.5 font-bold text-[#5eead4]">
+                {activeDetail.step}
+              </span>
+              <span className="truncate text-[#b6c4d8]">{route.summary}</span>
             </div>
-            <pre className="mt-3 overflow-x-auto font-mono text-xs leading-relaxed text-zinc-300">
-              {activeDetail.payload}
-            </pre>
-          </motion.div>
-        </AnimatePresence>
+            <button
+              type="button"
+              onClick={onJoinWaitlist}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 font-mono text-xs font-semibold text-[#34d399] hover:underline"
+            >
+              Join waitlist for early access
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <div className="mt-3 h-[126px] overflow-auto">
+            <AnimatePresence mode="wait">
+              <motion.pre
+                key={`${routeId}-${selectedNodeId}`}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18 }}
+                className="font-mono text-xs leading-relaxed text-zinc-300"
+              >
+                {activeDetail.payload}
+              </motion.pre>
+            </AnimatePresence>
+          </div>
+        </div>
       </div>
     </section>
   );

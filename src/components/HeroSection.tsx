@@ -243,8 +243,9 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
                 </span>
               </div>
 
-              <div className="min-h-[268px] space-y-2.5 p-5 font-mono text-xs leading-relaxed">
-                {scenario.lines.slice(0, visibleLines).map((line, i) => {
+              <div className="h-[288px] overflow-y-auto space-y-2.5 p-5 font-mono text-xs leading-relaxed">
+                {scenario.lines.map((line, i) => {
+                  const isVisible = i < visibleLines;
                   const text =
                     i === 0 ? line.text.replace(scenario.repo, displayRepo) : line.text;
                   const toneColor =
@@ -261,8 +262,11 @@ export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
                   return (
                     <motion.div
                       key={`${activeId}-${runNonce}-${i}`}
-                      initial={{ opacity: 0, x: -6 }}
-                      animate={{ opacity: 1, x: 0 }}
+                      initial={false}
+                      animate={{
+                        opacity: isVisible ? 1 : 0,
+                        x: isVisible ? 0 : -6,
+                      }}
                       transition={{ duration: 0.22 }}
                       className="flex items-start gap-2.5"
                     >

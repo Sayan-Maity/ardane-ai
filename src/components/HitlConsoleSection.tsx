@@ -106,16 +106,16 @@ export function HitlConsoleSection({ onJoinWaitlist }: HitlConsoleSectionProps) 
             </div>
           </div>
 
-          {/* Tab Panel */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${activeTab}-${attempt}`}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
-              className="mt-4"
-            >
+          {/* Tab Panel (fixed min-height prevents CLS when switching tabs) */}
+          <div className="mt-4 min-h-[172px]">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${activeTab}-${attempt}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+              >
               {activeTab === 'diff' && (
                 <div className="overflow-x-auto rounded-2xl border border-white/8 bg-[#080a0f] p-4 font-mono text-xs leading-relaxed">
                   <div className="mb-2 text-zinc-500">
@@ -174,8 +174,9 @@ export function HitlConsoleSection({ onJoinWaitlist }: HitlConsoleSectionProps) 
                   ))}
                 </div>
               )}
-            </motion.div>
-          </AnimatePresence>
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
           {/* Guidance Picker on Retry */}
           <AnimatePresence>
