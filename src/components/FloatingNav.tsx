@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, useMotionValueEvent, useScroll } from 'framer-motion';
-import { ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { ArdaneLogo } from './ArdaneLogo';
 
 interface FloatingNavProps {
   onOpenAuth: (mode: 'signin' | 'signup', intent?: 'sample' | 'repo') => void;
@@ -35,12 +36,10 @@ export function FloatingNav({ onOpenAuth }: FloatingNavProps) {
         }`}
       >
         {/* Brand */}
-        <a href="#top" className="group flex items-center gap-2.5 pl-1 no-underline">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#d9ff3f]/40 bg-[#d9ff3f]/10 text-[#d9ff3f] transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:rotate-180">
-            <ShieldCheck className="h-4 w-4" />
-          </span>
+        <a href="#top" className="group flex items-center gap-2 pl-1 no-underline">
+          <ArdaneLogo size="sm" animate />
           <span className="font-[family-name:var(--font-display)] text-sm font-bold tracking-tight text-white">
-            SentinelPR
+            Ardane
           </span>
           {!scrolled && (
             <span className="hidden items-center gap-1.5 rounded-full border border-[#3ee89e]/30 bg-[#3ee89e]/10 px-2 py-0.5 font-mono text-[11px] font-medium text-[#3ee89e] sm:inline-flex">

@@ -119,7 +119,7 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
             </h1>
 
             <p className="max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-              Sentry alerts stream in. SentinelPR scrubs PII and drops browser noise at{' '}
+              Sentry alerts stream in. Ardane scrubs PII and drops browser noise at{' '}
               <span className="font-mono font-semibold text-[#3ee89e]">$0.00</span>, writes a
               failing Vitest reproduction first, verifies baseline test checksums, and pauses for
               your sign-off before opening a GitHub PR.

@@ -25,7 +25,7 @@ export const HERO_SCENARIOS: Record<HeroScenario['id'], HeroScenario> = {
     gateText: 'Draft PR #142 ready',
     duration: '00:38s',
     lines: [
-      { tag: 'RUN', tone: 'muted', text: 'sentinel triage --repo acme/storefront-api --mode auto' },
+      { tag: 'RUN', tone: 'muted', text: 'ardane triage --repo acme/storefront-api --mode auto' },
       { tag: 'SHIELD', tone: 'mint', text: '11 Sentry events → 8 noise dropped ($0.00) · 2 PII fields masked' },
       { tag: 'RCA', tone: 'acid', text: 'ACME-312 · root cause src/cart/totals.ts:44 (conf: 0.94)' },
       { tag: 'REPRO', tone: 'amber', text: 'wrote totals.repro.test.ts → FAIL (TypeError reproduced)' },
@@ -43,7 +43,7 @@ export const HERO_SCENARIOS: Record<HeroScenario['id'], HeroScenario> = {
     gateText: 'Paused for Human Sign-Off',
     duration: '00:44s',
     lines: [
-      { tag: 'RUN', tone: 'muted', text: 'sentinel triage --repo acme/core-gateway --issue ACME-409' },
+      { tag: 'RUN', tone: 'muted', text: 'ardane triage --repo acme/core-gateway --issue ACME-409' },
       { tag: 'SHIELD', tone: 'mint', text: 'Authorization Bearer + JWT redacted before LLM sees payload' },
       { tag: 'RCA', tone: 'acid', text: 'root cause src/auth/verify.ts:29 (conf: 0.87)' },
       { tag: 'REPRO', tone: 'amber', text: 'wrote verify.repro.test.ts → FAIL → patched 11 lines' },
@@ -61,7 +61,7 @@ export const HERO_SCENARIOS: Record<HeroScenario['id'], HeroScenario> = {
     gateText: '100% filtered deterministically',
     duration: '00:01s',
     lines: [
-      { tag: 'RUN', tone: 'muted', text: 'sentinel ingest --batch sentry-events.json' },
+      { tag: 'RUN', tone: 'muted', text: 'ardane ingest --batch sentry-events.json' },
       { tag: 'SCRUB', tone: 'mint', text: 'Redacted Bearer [TOKEN_REDACTED] & [EMAIL_REDACTED]' },
       { tag: 'FILTER', tone: 'muted', text: 'Dropped ResizeObserver loop limit exceeded (benign browser noise)' },
       { tag: 'FILTER', tone: 'muted', text: 'Dropped AbortError: signal is aborted (cancelled navigation)' },

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ShieldCheck, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { ArdaneLogo } from './ArdaneLogo';
 
 interface SplitAuthModalProps {
   open: boolean;
@@ -102,11 +103,9 @@ export function SplitAuthModal({ open, mode, intent, onClose }: SplitAuthModalPr
             {/* Left Form */}
             <div className="space-y-4 p-6 sm:p-8 md:col-span-6">
               <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#d9ff3f]/40 bg-[#d9ff3f]/10 text-[#d9ff3f]">
-                  <ShieldCheck className="h-4 w-4" />
-                </span>
+                <ArdaneLogo size="sm" animate />
                 <span className="font-[family-name:var(--font-display)] text-sm font-bold text-white">
-                  SentinelPR
+                  Ardane
                 </span>
               </div>
 
@@ -174,7 +173,7 @@ export function SplitAuthModal({ open, mode, intent, onClose }: SplitAuthModalPr
 
               {submitted && (
                 <div className="rounded-xl border border-[#3ee89e]/40 bg-[#3ee89e]/10 p-3 text-xs text-[#3ee89e]">
-                  Ready to connect! Point this CTA to your live SentinelPR console URL (e.g.{' '}
+                  Ready to connect! Point this CTA to your live Ardane console URL (e.g.{' '}
                   <code className="font-mono">http://localhost:5173</code>).
                 </div>
               )}

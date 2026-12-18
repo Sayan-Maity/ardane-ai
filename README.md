@@ -1,6 +1,6 @@
-# SentinelPR Brand Page
+# Ardane Brand Page
 
-Interactive marketing & product-playground landing page for **SentinelPR**, built with React 19, TypeScript, Vite, Tailwind CSS v4, and Framer Motion.
+Interactive marketing & product-playground landing page for **Ardane**, built with React 19, TypeScript, Vite, Tailwind CSS v4, and Framer Motion.
 
 ## Local Development
 
@@ -10,4 +10,3 @@ npm run dev
 ```
 
 Runs on `http://localhost:5174`.
-

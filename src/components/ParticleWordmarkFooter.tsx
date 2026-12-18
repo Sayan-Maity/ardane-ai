@@ -52,7 +52,7 @@ export function ParticleWordmarkFooter({ onOpenAuth }: ParticleWordmarkFooterPro
       octx.textAlign = 'center';
       octx.textBaseline = 'middle';
       octx.fillStyle = '#fff';
-      octx.fillText('sentinelpr', w / 2, h / 2);
+      octx.fillText('ardane', w / 2, h / 2);
 
       const data = octx.getImageData(0, 0, w, h).data;
       const step = w < 520 ? 4 : 5;
@@ -190,7 +190,7 @@ export function ParticleWordmarkFooter({ onOpenAuth }: ParticleWordmarkFooterPro
             className="mx-auto block h-28 w-full max-w-4xl cursor-crosshair sm:h-40"
           />
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-2 font-mono text-[11px] text-zinc-500">
-            <span>SentinelPR · Hover the wordmark above</span>
+            <span>Ardane · Hover the wordmark above</span>
             <span>Zero-LLM Shield · Reproduce-First · HITL Gated</span>
           </div>
         </div>

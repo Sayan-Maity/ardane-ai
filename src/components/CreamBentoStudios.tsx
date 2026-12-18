@@ -366,7 +366,7 @@ export function CreamBentoStudios({ onOpenAuth }: CreamBentoStudiosProps) {
               onClick={() => onOpenAuth('signup', 'sample')}
               className="mt-4 inline-flex w-fit cursor-pointer items-center gap-1 text-xs font-bold text-[#2b63ff] hover:underline"
             >
-              See real risk-gated PRs inside SentinelPR
+              See real risk-gated PRs inside Ardane
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>

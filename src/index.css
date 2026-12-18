@@ -96,3 +96,81 @@ body {
   border-radius: 9999px;
 }
 
+@keyframes ardane-wisp-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-2.5px) rotate(2.5deg);
+  }
+}
+
+@keyframes ardane-wisp-blink {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  38%,
+  56% {
+    transform: scaleY(0.14);
+  }
+}
+
+@keyframes ardane-wisp-blink-ambient {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94%,
+  96% {
+    transform: scaleY(0.14);
+  }
+}
+
+.ardane-wisp {
+  transition:
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 260ms ease;
+  will-change: transform;
+}
+
+.ardane-wisp-bob {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ardane-wisp-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ardane-wisp-ambient {
+  filter: drop-shadow(0 4px 12px rgba(94, 234, 212, 0.3));
+}
+
+.ardane-wisp-ambient .ardane-wisp-bob {
+  animation: ardane-wisp-bob 3.4s ease-in-out infinite;
+}
+
+.ardane-wisp-ambient .ardane-wisp-eye {
+  animation: ardane-wisp-blink-ambient 6s ease-in-out infinite;
+}
+
+.group:hover .ardane-wisp,
+.ardane-wisp:hover {
+  transform: translateY(-2px) scale(1.09);
+  filter: drop-shadow(0 4px 10px rgba(94, 234, 212, 0.38));
+}
+
+.group:hover .ardane-wisp .ardane-wisp-bob,
+.ardane-wisp:hover .ardane-wisp-bob {
+  animation: ardane-wisp-bob 1.8s ease-in-out infinite;
+}
+
+.group:hover .ardane-wisp .ardane-wisp-eye,
+.ardane-wisp:hover .ardane-wisp-eye {
+  animation: ardane-wisp-blink 0.34s ease-in-out 1;
+}
+
