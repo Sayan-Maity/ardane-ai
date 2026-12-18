@@ -9,12 +9,12 @@ import { ArrowRight, Lock, Play, Sparkles, Terminal } from 'lucide-react';
 import { HERO_SCENARIOS, type HeroScenario } from '../data/mockScenarios';
 
 interface HeroSectionProps {
-  onOpenAuth: (mode: 'signin' | 'signup', intent?: 'sample' | 'repo') => void;
+  onJoinWaitlist: () => void;
 }
 
 const MORPH_WORDS = ['reload.', 'Twitter.', 'churn.'];
 
-export function HeroSection({ onOpenAuth }: HeroSectionProps) {
+export function HeroSection({ onJoinWaitlist }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [wordIndex, setWordIndex] = useState(0);
   const [activeId, setActiveId] = useState<HeroScenario['id']>('checkout');
@@ -156,19 +156,18 @@ export function HeroSection({ onOpenAuth }: HeroSectionProps) {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
-                onClick={() => onOpenAuth('signup', 'sample')}
+                onClick={onJoinWaitlist}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#d9ff3f] px-5 py-3 text-xs font-bold text-[#06070a] shadow-[0_0_32px_rgba(217,255,63,0.22)] transition hover:bg-[#e5ff70] active:scale-[0.98] sm:text-sm"
               >
                 <Sparkles className="h-4 w-4" />
-                Explore Sample Space (0 Tokens)
+                Join Waitlist
               </button>
-              <button
-                type="button"
-                onClick={() => onOpenAuth('signup', 'repo')}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-5 py-3 text-xs font-semibold text-white transition hover:border-white/30 hover:bg-white/[0.08] sm:text-sm"
+              <a
+                href="#sandbox"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-5 py-3 text-xs font-semibold text-white transition hover:border-white/30 hover:bg-white/[0.08] sm:text-sm no-underline"
               >
-                Connect GitHub + Sentry
-              </button>
+                Explore Live Sandbox
+              </a>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 font-mono text-[11px] text-zinc-400">

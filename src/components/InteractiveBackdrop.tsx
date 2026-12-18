@@ -18,9 +18,9 @@ export function InteractiveBackdrop() {
   const auraX = useSpring(pointerX, { stiffness: 120, damping: 26, mass: 0.65 });
   const auraY = useSpring(pointerY, { stiffness: 120, damping: 26, mass: 0.65 });
 
-  // Soft Remagica/Caldrane ambient cursor bloom (no noisy grid across text)
+  // Soft Ardane teal/cyan ambient cursor bloom
   const auraBg = useMotionTemplate`
-    radial-gradient(620px circle at ${auraX}px ${auraY}px, rgba(43, 99, 255, 0.11), rgba(62, 232, 158, 0.04) 42%, transparent 74%)
+    radial-gradient(620px circle at ${auraX}px ${auraY}px, rgba(56, 189, 248, 0.10), rgba(94, 234, 212, 0.05) 42%, transparent 74%)
   `;
 
   useEffect(() => {

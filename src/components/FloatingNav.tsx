@@ -4,7 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { ArdaneLogo } from './ArdaneLogo';
 
 interface FloatingNavProps {
-  onOpenAuth: (mode: 'signin' | 'signup', intent?: 'sample' | 'repo') => void;
+  onJoinWaitlist: () => void;
 }
 
 const NAV_LINKS = [
@@ -15,7 +15,7 @@ const NAV_LINKS = [
   { href: '#numbers', label: 'Evals' },
 ];
 
-export function FloatingNav({ onOpenAuth }: FloatingNavProps) {
+export function FloatingNav({ onJoinWaitlist }: FloatingNavProps) {
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
@@ -79,19 +79,18 @@ export function FloatingNav({ onOpenAuth }: FloatingNavProps) {
 
         {/* Actions */}
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onOpenAuth('signin')}
-            className="hidden cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:text-white sm:inline-flex"
+          <a
+            href="#sandbox"
+            className="hidden cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:text-white sm:inline-flex no-underline"
           >
-            Log in
-          </button>
+            Live Sandbox
+          </a>
           <button
             type="button"
-            onClick={() => onOpenAuth('signup', 'sample')}
+            onClick={onJoinWaitlist}
             className="group inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#d9ff3f] px-3.5 py-1.5 text-xs font-bold text-[#06070a] transition hover:bg-[#e5ff70] active:scale-[0.965]"
           >
-            <span>Try Sample Repo</span>
+            <span>Join Waitlist</span>
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]" />
           </button>
         </div>

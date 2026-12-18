@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, CheckCircle2, RotateCcw, ThumbsDown } from 'lucide-react';
 
 interface HitlConsoleSectionProps {
-  onOpenAuth: (mode: 'signin' | 'signup', intent?: 'sample' | 'repo') => void;
+  onJoinWaitlist: () => void;
 }
 
 const GUIDANCE_CHIPS = [
@@ -12,7 +12,7 @@ const GUIDANCE_CHIPS = [
   'Add edge-case test for empty header',
 ];
 
-export function HitlConsoleSection({ onOpenAuth }: HitlConsoleSectionProps) {
+export function HitlConsoleSection({ onJoinWaitlist }: HitlConsoleSectionProps) {
   const [activeTab, setActiveTab] = useState<'diff' | 'rca' | 'spans'>('diff');
   const [decision, setDecision] = useState<'pending' | 'approved' | 'rejected'>('pending');
   const [attempt, setAttempt] = useState(1);
@@ -51,10 +51,10 @@ export function HitlConsoleSection({ onOpenAuth }: HitlConsoleSectionProps) {
 
         <button
           type="button"
-          onClick={() => onOpenAuth('signup', 'sample')}
+          onClick={onJoinWaitlist}
           className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-xs font-semibold text-[#d9ff3f] hover:underline"
         >
-          Test on real sample issues
+          Request early access
           <ArrowUpRight className="h-3.5 w-3.5" />
         </button>
       </div>
@@ -285,10 +285,10 @@ export function HitlConsoleSection({ onOpenAuth }: HitlConsoleSectionProps) {
 
           <button
             type="button"
-            onClick={() => onOpenAuth('signup', 'sample')}
+            onClick={onJoinWaitlist}
             className="mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] py-2.5 text-xs font-semibold text-white transition hover:border-[#d9ff3f]/50"
           >
-            Open Sample Console
+            Join Waitlist
             <ArrowUpRight className="h-3.5 w-3.5 text-[#d9ff3f]" />
           </button>
         </div>

@@ -9,7 +9,7 @@ import {
 import { ArrowUpRight, Shield, SlidersHorizontal } from 'lucide-react';
 
 interface CreamBentoStudiosProps {
-  onOpenAuth: (mode: 'signin' | 'signup', intent?: 'sample' | 'repo') => void;
+  onJoinWaitlist: () => void;
 }
 
 const SHIELD_PRESETS = {
@@ -27,7 +27,7 @@ const SHIELD_PRESETS = {
   },
 };
 
-export function CreamBentoStudios({ onOpenAuth }: CreamBentoStudiosProps) {
+export function CreamBentoStudios({ onJoinWaitlist }: CreamBentoStudiosProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -158,10 +158,10 @@ export function CreamBentoStudios({ onOpenAuth }: CreamBentoStudiosProps) {
           </div>
           <button
             type="button"
-            onClick={() => onOpenAuth('signup', 'sample')}
+            onClick={onJoinWaitlist}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0a0b0e] px-4 py-2 text-xs font-bold text-[#f3f1eb] transition hover:bg-zinc-800"
           >
-            Open interactive sample space
+            Join waitlist for early access
             <ArrowUpRight className="h-3.5 w-3.5 text-[#d9ff3f]" />
           </button>
         </div>
@@ -250,10 +250,10 @@ export function CreamBentoStudios({ onOpenAuth }: CreamBentoStudiosProps) {
 
             <button
               type="button"
-              onClick={() => onOpenAuth('signup', 'repo')}
+              onClick={onJoinWaitlist}
               className="mt-4 inline-flex w-fit cursor-pointer items-center gap-1 text-xs font-bold text-[#2b63ff] hover:underline"
             >
-              Sign up to protect your Sentry stream
+              Join waitlist to protect your Sentry stream
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -363,10 +363,10 @@ export function CreamBentoStudios({ onOpenAuth }: CreamBentoStudiosProps) {
 
             <button
               type="button"
-              onClick={() => onOpenAuth('signup', 'sample')}
+              onClick={onJoinWaitlist}
               className="mt-4 inline-flex w-fit cursor-pointer items-center gap-1 text-xs font-bold text-[#2b63ff] hover:underline"
             >
-              See real risk-gated PRs inside Ardane
+              Join waitlist for gated autonomous PRs
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>

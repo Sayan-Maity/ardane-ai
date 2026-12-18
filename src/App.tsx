@@ -12,44 +12,30 @@ import { ScrollProgressHUD } from './components/ScrollProgressHUD';
 import { SplitAuthModal } from './components/SplitAuthModal';
 
 export default function App() {
-  const [authState, setAuthState] = useState<{
-    open: boolean;
-    mode: 'signin' | 'signup';
-    intent: 'sample' | 'repo';
-  }>({
-    open: false,
-    mode: 'signup',
-    intent: 'sample',
-  });
+  const [waitlistOpen, setWaitlistOpen] = useState(false);
 
-  const openAuth = (mode: 'signin' | 'signup', intent: 'sample' | 'repo' = 'sample') => {
-    setAuthState({ open: true, mode, intent });
+  const openWaitlist = () => {
+    setWaitlistOpen(true);
   };
 
   return (
     <div className="relative min-h-screen bg-[#06070a] text-[#f4f5f7]">
       <InteractiveBackdrop />
       <ScrollProgressHUD />
-      <FloatingNav onOpenAuth={openAuth} />
+      <FloatingNav onJoinWaitlist={openWaitlist} />
 
       <main className="relative z-10">
-        <HeroSection onOpenAuth={openAuth} />
-        <AgentCanvasSection onOpenAuth={openAuth} />
-        <CreamBentoStudios onOpenAuth={openAuth} />
+        <HeroSection onJoinWaitlist={openWaitlist} />
+        <AgentCanvasSection onJoinWaitlist={openWaitlist} />
+        <CreamBentoStudios onJoinWaitlist={openWaitlist} />
         <SandboxRadarSection />
-        <HitlConsoleSection onOpenAuth={openAuth} />
+        <HitlConsoleSection onJoinWaitlist={openWaitlist} />
         <NumbersMicroVisuals />
       </main>
 
-      <ParticleWordmarkFooter onOpenAuth={openAuth} />
+      <ParticleWordmarkFooter onJoinWaitlist={openWaitlist} />
 
-      <SplitAuthModal
-        open={authState.open}
-        mode={authState.mode}
-        intent={authState.intent}
-        onClose={() => setAuthState((prev) => ({ ...prev, open: false }))}
-      />
+      <SplitAuthModal open={waitlistOpen} onClose={() => setWaitlistOpen(false)} />
     </div>
   );
 }
-

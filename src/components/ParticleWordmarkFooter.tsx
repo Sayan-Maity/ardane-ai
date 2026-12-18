@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
 
 interface ParticleWordmarkFooterProps {
-  onOpenAuth: (mode: 'signin' | 'signup', intent?: 'sample' | 'repo') => void;
+  onJoinWaitlist: () => void;
 }
 
 interface Particle {
@@ -15,7 +15,7 @@ interface Particle {
   accent: boolean;
 }
 
-export function ParticleWordmarkFooter({ onOpenAuth }: ParticleWordmarkFooterProps) {
+export function ParticleWordmarkFooter({ onJoinWaitlist }: ParticleWordmarkFooterProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointerRef = useRef<{ x: number; y: number; active: boolean }>({
     x: -999,
@@ -148,27 +148,26 @@ export function ParticleWordmarkFooter({ onOpenAuth }: ParticleWordmarkFooterPro
               Your next outage, solved before coffee.
             </h2>
             <p className="max-w-xl text-sm text-zinc-400">
-              Load the pre-seeded Sample Repository in 1 click—zero tokens required—or connect your
-              own GitHub and Sentry tokens in under 2 minutes.
+              We&apos;re onboarding engineering teams in weekly batches. Join the waitlist to get
+              early access to Ardane for your GitHub &amp; Sentry stack.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
             <button
               type="button"
-              onClick={() => onOpenAuth('signup', 'sample')}
+              onClick={onJoinWaitlist}
               className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#d9ff3f] px-5 py-3 text-sm font-bold text-[#06070a] transition hover:bg-[#e5ff70]"
             >
               <Sparkles className="h-4 w-4" />
-              Launch Sample Space
+              Join Waitlist
             </button>
-            <button
-              type="button"
-              onClick={() => onOpenAuth('signup', 'repo')}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white transition hover:border-white/30"
+            <a
+              href="#canvas"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white transition hover:border-white/30 no-underline"
             >
-              Connect Repo
+              Replay Pipeline
               <ArrowUpRight className="h-4 w-4" />
-            </button>
+            </a>
           </div>
         </div>
 
